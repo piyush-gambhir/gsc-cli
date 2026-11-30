@@ -59,7 +59,7 @@ jobs:
       - name: Vulnerability scan
         if: steps.version.outputs.publish == 'true'
         working-directory: cli-go
-        run: go run golang.org/x/vuln/cmd/govulncheck@v1.9.0 ./...
+        run: go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./...
       - name: Tag the release commit
         if: steps.version.outputs.publish == 'true'
         env:
@@ -73,13 +73,13 @@ jobs:
       - uses: anchore/sbom-action/download-syft@dfcb83b97731532d72be422cbc51ee64adb6fd56
         if: steps.version.outputs.publish == 'true'
         with:
-          syft-version: v1.55.0
+          syft-version: v1.57.2
       - name: Build and upload a draft release
         if: steps.version.outputs.publish == 'true'
         uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de
         with:
           distribution: goreleaser
-          version: v2.18.3
+          version: v2.20.3
           args: release --clean --config cli-go/.goreleaser.yaml
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
