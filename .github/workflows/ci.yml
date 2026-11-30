@@ -35,7 +35,7 @@ jobs:
         run: go run honnef.co/go/tools/cmd/staticcheck@v0.8.2 -checks=all,-ST1000,-ST1003,-ST1005 ./...
       - name: Vulnerability scan
         if: matrix.os == 'ubuntu-24.04'
-        run: go run golang.org/x/vuln/cmd/govulncheck@v1.9.0 ./...
+        run: go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./...
       - run: go test -race -count=1 ./...
       - run: go build ./...
       - name: Verify generated docs
@@ -62,7 +62,7 @@ jobs:
           package_json_file: web/package.json
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
         with:
-          node-version: '26.13.0'
+          node-version: '26.13.1'
           cache: pnpm
           cache-dependency-path: web/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
@@ -86,9 +86,9 @@ jobs:
           cache-dependency-path: cli-go/go.sum
       - uses: anchore/sbom-action/download-syft@dfcb83b97731532d72be422cbc51ee64adb6fd56
         with:
-          syft-version: v1.55.0
+          syft-version: v1.57.2
       - uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de
         with:
           distribution: goreleaser
-          version: v2.18.3
+          version: v2.20.3
           args: release --snapshot --clean --skip=publish --config cli-go/.goreleaser.yaml
