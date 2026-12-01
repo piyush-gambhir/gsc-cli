@@ -7,6 +7,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"slices"
 	"strings"
 	"time"
 
@@ -73,12 +74,7 @@ func (p *Provider) Login(ctx context.Context, o LoginOptions) (*LoginResult, err
 }
 
 func hasScope(scopes []string, want string) bool {
-	for _, s := range scopes {
-		if s == want {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(scopes, want)
 }
 
 func HasWriteScope(scopes []string) bool { return hasScope(scopes, ScopeFull) }

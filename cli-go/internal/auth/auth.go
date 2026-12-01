@@ -193,8 +193,7 @@ type CredentialError struct{ msg string }
 func (e *CredentialError) Error() string { return e.msg }
 
 func friendlyTokenError(err error) error {
-	var re *oauth2.RetrieveError
-	if errors.As(err, &re) {
+	if re, ok := errors.AsType[*oauth2.RetrieveError](err); ok {
 		desc := re.ErrorCode
 		if re.ErrorDescription != "" {
 			desc += ": " + scrubCredentials(re.ErrorDescription)

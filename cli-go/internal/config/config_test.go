@@ -52,7 +52,7 @@ func TestValidName(t *testing.T) {
 func TestAtomicConcurrentUpdatesAndPermissions(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "config.yaml")
 	var wg sync.WaitGroup
-	for i := 0; i < 10; i++ {
+	for i := range 10 {
 		wg.Add(1)
 		go func(i int) {
 			defer wg.Done()

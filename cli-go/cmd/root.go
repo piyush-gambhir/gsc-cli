@@ -249,8 +249,7 @@ func (a *app) run(ctx context.Context, args []string) int {
 		}
 	}
 	payload := map[string]any{"error": message, "kind": errorKind(err)}
-	var apiErr *client.APIError
-	if errors.As(err, &apiErr) {
+	if apiErr, ok := errors.AsType[*client.APIError](err); ok {
 		payload["status"] = apiErr.Status
 		if apiErr.Reason != "" {
 			payload["reason"] = apiErr.Reason

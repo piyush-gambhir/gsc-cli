@@ -19,7 +19,7 @@ func apiIsRead(method, path string) bool {
 		return true
 	}
 	if method == http.MethodPost {
-		p := strings.SplitN(path, "?", 2)[0]
+		p, _, _ := strings.Cut(path, "?")
 		for _, suffix := range readOnlyPOST {
 			if strings.HasSuffix(p, suffix) {
 				return true

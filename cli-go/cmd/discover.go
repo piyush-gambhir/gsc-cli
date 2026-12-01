@@ -149,7 +149,7 @@ func describe(c *cobra.Command, methods []string) commandInfo {
 	if info.APIMethods == nil {
 		info.APIMethods = []string{}
 	}
-	for _, line := range strings.Split(c.Example, "\n") {
+	for line := range strings.SplitSeq(c.Example, "\n") {
 		if line = strings.TrimSpace(line); line != "" {
 			info.Examples = append(info.Examples, line)
 		}
