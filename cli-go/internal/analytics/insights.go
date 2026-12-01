@@ -6,6 +6,7 @@ import (
 	"math"
 	"slices"
 	"sort"
+	"strings"
 
 	"github.com/piyush-gambhir/gsc-cli/cli-go/internal/client"
 	"github.com/piyush-gambhir/gsc-cli/cli-go/internal/output"
@@ -41,11 +42,12 @@ func (in *Insight) Table() output.Table {
 }
 
 func (in *Insight) Describe() string {
-	s := in.Name + ":"
+	var s strings.Builder
+	s.WriteString(in.Name + ":")
 	for _, t := range in.Thresholds {
-		s += fmt.Sprintf(" %s=%v", t.k, t.v)
+		fmt.Fprintf(&s, " %s=%v", t.k, t.v)
 	}
-	return s
+	return s.String()
 }
 
 func limitRows(rows [][]any, limit int) [][]any {

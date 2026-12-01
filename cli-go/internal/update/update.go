@@ -171,7 +171,7 @@ func (s Source) Fetch(ctx context.Context, r *Release, goos, goarch string) ([]b
 
 func VerifyChecksum(archive []byte, checksums []byte, name string) error {
 	wanted := ""
-	for _, line := range strings.Split(string(checksums), "\n") {
+	for line := range strings.SplitSeq(string(checksums), "\n") {
 		fields := strings.Fields(line)
 		if len(fields) == 2 && strings.TrimPrefix(fields[1], "*") == name {
 			if wanted != "" {
@@ -258,8 +258,7 @@ func CheckWritable(exe, goos string) error {
 }
 
 func notWritable(dir, goos string, err error) error {
-	var pe *fs.PathError
-	if errors.As(err, &pe) {
+	if pe, ok := errors.AsType[*fs.PathError](err); ok {
 		err = pe.Err
 	}
 	if goos == "windows" {

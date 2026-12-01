@@ -31,8 +31,8 @@ func Resolve(ctx context.Context, input string, list func(context.Context) ([]cl
 		return "", err
 	}
 	domains := []string{"sc-domain:" + host}
-	if strings.HasPrefix(host, "www.") {
-		domains = append(domains, "sc-domain:"+strings.TrimPrefix(host, "www."))
+	if after, ok := strings.CutPrefix(host, "www."); ok {
+		domains = append(domains, "sc-domain:"+after)
 	}
 	for _, d := range domains {
 		for _, s := range sites {
