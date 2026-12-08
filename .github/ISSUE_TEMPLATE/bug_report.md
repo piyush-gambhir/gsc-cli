@@ -6,6 +6,9 @@ labels: bug
 assignees: ''
 ---
 
+<!-- Quickest: run `gsc report-bug -t "what broke"`. It attaches the last failed
+command and error with property URLs, tokens, and other private values removed, and files this for you. -->
+
 ## What happened?
 
 Describe expected and actual behavior.
