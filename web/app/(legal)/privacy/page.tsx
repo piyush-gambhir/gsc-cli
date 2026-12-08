@@ -15,7 +15,7 @@ const limitedUse = `${userDataPolicy}#additional_requirements_for_specific_api_s
 
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Privacy Policy" effective="October 5, 2026">
+    <LegalPage title="Privacy Policy" effective="December 8, 2026">
       <p className="legal-page__lede">
         gsc-cli (the <code>gsc</code> command-line tool) is an open-source
         program that runs entirely on your own computer. It does <strong>not</strong>{' '}
@@ -119,6 +119,12 @@ export default function PrivacyPage() {
           service account it holds the key file&apos;s path, never the key.
         </li>
         <li>
+          <strong>Bug-report state</strong>: <code>last-failure.json</code> (the last failed
+          command with its values removed and its error scrubbed, so <code>gsc report-bug</code>{' '}
+          can attach it) and <code>reports.json</code> (when reports were filed, to limit them to
+          five a day), next to the configuration and readable only by you.
+        </li>
+        <li>
           <strong>Search Console data</strong> is not kept, except in files you ask{' '}
           <code>gsc</code> to write. <code>gsc export</code>, for example, writes data files
           and a <code>manifest.json</code> to the directory you name.
@@ -149,6 +155,15 @@ export default function PrivacyPage() {
           run <code>gsc update</code>, to find and download the latest release, and for the
           update notice described below. These requests contain no personal data.
         </li>
+        <li>
+          <strong>GitHub</strong>, only when you (or an agent you run) use{' '}
+          <code>gsc report-bug</code>: it files a bug report as a public issue on the{' '}
+          <code>piyush-gambhir/gsc-cli</code> repository through your own GitHub CLI
+          (<code>gh</code>), or prints a link for you to open. The report holds the CLI
+          version, operating system, auth method and the last failed command with every
+          value removed; emails, URLs, hosts, ids, tokens and quoted text are scrubbed from
+          the error and from what you write. Use <code>--dry-run</code> to see it first.
+        </li>
       </ul>
       <p>
         The only background request is the update check: at most once a day, and only
@@ -158,7 +173,8 @@ export default function PrivacyPage() {
         coding agents), in CI (when <code>CI</code> is set), or with <code>--quiet</code>, and
         you can turn it off by setting <code>GSC_NO_UPDATE_NOTIFIER=1</code> or{' '}
         <code>NO_UPDATE_NOTIFIER=1</code>. The developer is not a party to, and cannot
-        observe, any of these connections.
+        observe, any of these connections, except the bug reports you choose to file with{' '}
+        <code>gsc report-bug</code>.
       </p>
 
       <h2>7. Sharing &amp; third parties</h2>
