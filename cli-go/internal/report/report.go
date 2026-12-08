@@ -249,11 +249,18 @@ var (
 	reIssueKey      = regexp.MustCompile(`\b[A-Z][A-Z0-9]{1,9}-\d+\b`)
 	// reHost matches dotted names ending in a country code (any two letters) or a common generic
 	// TLD. Single-dot names ending in a file extension (root.go, README.md) are kept; see Scrub.
-	reHost = regexp.MustCompile(`(?i)\b(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+(?:[a-z]{2}|com|net|org|info|biz|edu|gov|mil|int|app|dev|cloud|tech|xyz|online|site|store|shop|live|news|page|email|digital|solutions|systems|services|network|agency|group|company|world|global|health|finance|bank|media|studio|design|zone|space|host|website|inc|ltd|llc|pro|today|work|works|run|build|codes|software|tools|team|center|life|club|one|top|art|blog|link|click|ventures|capital|consulting|ninja|rocks|internal|local|localdomain|localhost|lan|corp|home|svc|cluster)\b`)
+	reHost = regexp.MustCompile(`(?i)\b(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+(?:[a-z]{2}|com|net|org|info|biz|edu|gov|mil|int|app|dev|cloud|tech|xyz|online|site|store|shop|live|news|page|email|digital|solutions|systems|services|network|agency|group|company|world|global|health|finance|bank|media|studio|design|zone|space|host|website|inc|ltd|llc|pro|today|work|works|run|build|codes|software|tools|team|center|life|club|one|top|art|blog|link|click|ventures|capital|consulting|ninja|rocks|internal|local|localdomain|localhost|lan|corp|home|svc|cluster|invalid|test|example|onion|arpa)\b`)
+	// reDeepName matches any name with two or more dots ending in letters (shop.acme.whatever):
+	// hosts under a TLD the list above lacks. File-like names (a.b.yaml) are kept; see Scrub.
+	reDeepName = regexp.MustCompile(`(?i)\b[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?){1,}\.[a-z]{2,24}\b`)
 	// fileExt are two-letter suffixes that are far more often file extensions or field names than domains.
 	fileExt = map[string]bool{"go": true, "md": true, "sh": true, "py": true, "js": true, "ts": true, "rs": true,
 		"rb": true, "pl": true, "cs": true, "hs": true, "ml": true, "mk": true, "so": true, "db": true, "gz": true, "xz": true,
 		"id": true} // field paths such as issue.id
+	// fileSuffixes are longer file extensions, kept on names such as app.config.yaml.
+	fileSuffixes = map[string]bool{"yaml": true, "yml": true, "json": true, "toml": true, "txt": true, "log": true,
+		"lock": true, "mod": true, "sum": true, "html": true, "css": true, "tsx": true, "jsx": true, "mjs": true,
+		"exe": true, "tar": true, "zip": true, "pem": true, "crt": true, "key": true, "csv": true, "xml": true, "env": true}
 	reHomePath     = regexp.MustCompile(`(?i)(/Users/|/home/|[A-Z]:\\Users\\)[^/\\\s"']+`)
 	reDoubleQuoted = regexp.MustCompile(`"([^"\n]{1,200})"(\s*:)?`)
 	reJSONKey      = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_.-]{0,40}$`)
@@ -296,6 +303,13 @@ func Scrub(s string, allowedHosts []string) string {
 		}
 		if parts := strings.Split(strings.ToLower(h), "."); len(parts) == 2 && fileExt[parts[1]] {
 			return h // a file name such as root.go
+		}
+		return "<host>"
+	})
+	s = reDeepName.ReplaceAllStringFunc(s, func(h string) string {
+		ext := strings.ToLower(h[strings.LastIndex(h, ".")+1:])
+		if keep(h) || fileExt[ext] || fileSuffixes[ext] {
+			return h
 		}
 		return "<host>"
 	})
