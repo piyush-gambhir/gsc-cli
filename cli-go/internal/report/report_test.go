@@ -146,7 +146,7 @@ func TestScrubKeepsOrdinaryErrorText(t *testing.T) {
 		"the access token is missing the read scope", "[security_exception] action [indices:admin/get] is unauthorized",
 		"Entity not found: Project - Could not find referenced Project.",
 		"cmd.newIssueListCmd.func1(0x140001a2c08, {0x1400019e1e0, 0x0, 0x2})",
-		"no Jira site configured. Run jira auth login", "read ~/.config/x/app.config.yaml and go.mod",
+		"no Jira site configured. Run jira auth login", "skipped_shards=3 skip_unavailable ghost pkill", "read ~/.config/x/app.config.yaml and go.mod",
 	} {
 		if got := Scrub(s, allowed); got != s {
 			t.Errorf("Scrub(%q) = %q; want it unchanged", s, got)
@@ -211,5 +211,15 @@ func TestScrubValuesIsExactAndReadable(t *testing.T) {
 	RecordFailure(c, "x job get <value>", errors.New("GET http://jenkins.local/job/zorblax-payments/api: 404 for zorblax-payments"))
 	if f, _ := LastFailure(c); f.Error != "GET <url> 404 for <value>" {
 		t.Fatalf("recorded %q", f.Error)
+	}
+}
+
+func TestScrubTokenPrefixesNeedSeparatorAndQueryKeepsShape(t *testing.T) {
+	out := Scrub("keys sk_live_51Habcdefghijkl sk-proj-abcdefghijklmnop ghp_abcdefghijklmnopqrstuvwxyz rk_test_abcdefghij", allowed)
+	if strings.Count(out, "<token>") != 4 {
+		t.Fatalf("tokens not all removed: %s", out)
+	}
+	if got := Scrub("query index=cube-latency&limit=20&service=x", allowed); got != "query index=<name>&limit=20&service=x" {
+		t.Fatalf("query: %s", got)
 	}
 }

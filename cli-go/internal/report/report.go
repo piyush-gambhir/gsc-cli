@@ -225,7 +225,7 @@ var plainValues = map[string]bool{"json": true, "yaml": true, "yml": true, "tabl
 	"all": true, "none": true, "any": true, "open": true, "closed": true, "default": true}
 
 var (
-	reTokenPrefixed = regexp.MustCompile(`\b(?:lin_(?:api|oauth)|gh[pousr]|github_pat|glpat|xox[abprs]|sk|pk|rk|AKIA|ASIA|AIza|ya29)[-_.A-Za-z0-9]{8,}`)
+	reTokenPrefixed = regexp.MustCompile(`\b(?:lin_(?:api|oauth)_|gh[pousr]_|github_pat_|glpat-|xox[abprs]-|(?:sk|pk|rk)[-_]|AKIA|ASIA|AIza|ya29\.)[-_.A-Za-z0-9]{8,}`)
 	reJWT           = regexp.MustCompile(`\beyJ[A-Za-z0-9_-]{5,}\.[A-Za-z0-9_-]{5,}\.[A-Za-z0-9_-]{5,}`)
 	reBearer        = regexp.MustCompile(`(?i)\b(bearer|basic|token)\s+[A-Za-z0-9._~+/=-]{8,}`)
 	reKeyValue      = regexp.MustCompile(`(?i)\b(api[_-]?key|access[_-]?token|refresh[_-]?token|token|secret|password|passwd|authorization|cookie|session)(["']?\s*[:=]\s*["']?)[^\s"',;&]+`)
@@ -240,7 +240,7 @@ var (
 	reDate          = regexp.MustCompile(`\d{4}-\d{2}-\d{2}`)
 	reShortID       = regexp.MustCompile(`\b[A-Za-z0-9]{8,}\b`)
 	reBracketed     = regexp.MustCompile(`\[([^\[\]\s]*[-.@/][^\[\]\s]*)\]`)
-	reNamed         = regexp.MustCompile(`(?i)\b(named|called|project|workspace|organization|org|team|customer|company|client|tenant|index|indices|alias|dashboard|folder|job|pipeline|board|space|property|site|bucket|database|schema|table|collection|repo|repository|namespace|cluster|service|app|application|channel|user|account|profile)(\s+|:\s+|=)([^\s,;()\[\]{}"'<>]+)`)
+	reNamed         = regexp.MustCompile(`(?i)\b(named|called|project|workspace|organization|org|team|customer|company|client|tenant|index|indices|alias|dashboard|folder|job|pipeline|board|space|property|site|bucket|database|schema|table|collection|repo|repository|namespace|cluster|service|app|application|channel|user|account|profile)(\s+|:\s+|=)([^\s,;()\[\]{}"'<>&?#]+)`)
 	reUnicodeWord   = regexp.MustCompile(`[\p{L}\p{M}\p{N}]+`)
 	reHexAddr       = regexp.MustCompile(`^0x[0-9a-f]+$`)
 	reActionName    = regexp.MustCompile(`^\[[a-z_]+(?::[a-z_*]+(?:/[a-z_*]+)*)+\]$`)
