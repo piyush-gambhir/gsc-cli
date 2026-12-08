@@ -1,0 +1,214 @@
+# gsc: Google Search Console CLI
+
+> An unofficial command-line interface for Google Search Console, for people and coding agents. Search Analytics with every API option, period comparisons, trends, resumable bulk export, locally computed insights, URL Inspection, sitemaps, and properties. Covers all 10 active Search Console API methods. Every command supports `-o json`, `-o yaml`, and `-o csv`.
+
+This is the machine-readable manual for the `gsc` command-line tool, for LLMs and coding agents.
+
+## About
+
+- **Binary:** `gsc`
+- **Unaffiliated:** independent open-source project; not affiliated with or endorsed by Google.
+- **Platforms:** macOS, Linux, Windows. Go 1.27+ (toolchain 1.27.4) to build from source.
+- **Agent-friendly:** `-o json`, `--read-only`, `--dry-run`, `--no-input`, env-var configuration, data on stdout and messages on stderr, JSON errors with a `kind`, and `gsc commands -o json` describes every command, flag, and effect offline.
+- **Name clash:** Ghostscript and Gambit Scheme also install a `gsc`; the installer and `gsc doctor` warn when another comes first on `PATH`.
+
+## Links
+
+- Source: https://github.com/piyush-gambhir/gsc-cli
+- Docs site: https://projects.piyushgambhir.com/gsc-cli
+- Skill: https://github.com/piyush-gambhir/gsc-cli/blob/main/gsc/SKILL.md
+- Full command reference: https://github.com/piyush-gambhir/gsc-cli/blob/main/docs/commands.md
+- API coverage map: https://github.com/piyush-gambhir/gsc-cli/blob/main/docs/api-coverage.md
+- Credentials guide: https://github.com/piyush-gambhir/gsc-cli/blob/main/docs/CREDENTIALS.md
+
+## Install
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/piyush-gambhir/gsc-cli/main/install.sh | sh
+gsc update --yes --no-input   # later: self-update, SHA-256 verified
+```
+
+## Authenticate
+
+- `gsc auth login`: browser OAuth (PKCE, loopback on 127.0.0.1); the refresh token goes to the OS keychain and a default property is picked. `--no-browser` for SSH (paste the redirected URL back), `--scope readonly`, `--profile NAME`.
+- `gsc auth login --client-secret-file FILE` (or `GSC_CLIENT_ID`/`GSC_CLIENT_SECRET`): your own OAuth client.
+- `gsc auth login --service-account key.json [--subject USER]`, `--adc`, `--adc --impersonate SA_EMAIL`: CI and servers.
+- Per command, nothing stored: `GSC_ACCESS_TOKEN` / `--access-token`, or `GSC_CREDENTIALS` / `--credentials` (any Google credential JSON).
+- Precedence: access token > credentials file > profile (`--profile` > `GSC_PROFILE` > current). Never ambient ADC on its own.
+- `gsc auth status -o json`: credential in use, from local config only (`--verify` adds one API call).
+
+## Global flags
+
+`-o/--output table|json|yaml|csv`, `-s/--site` (`sc-domain:example.com`, `https://www.example.com/`, or a bare host), `--profile`, `--access-token`, `--credentials`, `--timeout` (default 30s), `--read-only`, `--dry-run` (writes print their request and send nothing), `-y/--yes`, `--no-input`, `-q/--quiet`, `-v/--verbose` (request method, URL, status; never tokens or bodies).
+
+## Commands
+
+### api
+
+Send an authenticated request to the Search Console API (escape hatch)
+
+- `gsc api methods`: List every Search Console API method: HTTP verb, read or write effect, status, and the commands that call it
+
+### auth
+
+Log in, inspect credentials, and manage profiles
+
+- `gsc auth list`: List saved profiles (no secrets)
+- `gsc auth login`: Sign in with Google (opens your browser) or save another credential type
+- `gsc auth logout`: Remove a profile and its saved login from this machine
+- `gsc auth status`: Show which credential is in use, without revealing it
+- `gsc auth token`: Print a fresh access token for debugging (keep it secret)
+- `gsc auth use`: Set the default profile
+
+### commands
+
+Describe every command, its flags, and whether it reads or writes (for agents)
+
+- `gsc commands resolve`: Show the command, effect and flags that arguments would run, without running them
+
+### completion
+
+Generate shell completion script
+
+### config
+
+Inspect configuration and select profiles
+
+- `gsc config list-profiles`: List saved profiles (no secrets)
+- `gsc config show`: Show which credential is in use, without revealing it
+- `gsc config use-profile`: Set the default profile
+
+### doctor
+
+Check configuration, credentials, and PATH (local unless --online)
+
+### export
+
+Export Search Analytics day by day to CSV or NDJSON files (resumable)
+
+### freshness
+
+Latest dates with final and with preliminary data
+
+### insights
+
+Opportunities computed locally from explicit queries (thresholds are printed)
+
+- `gsc insights cannibalization`: Queries where two or more pages split the impressions
+- `gsc insights decliners`: Queries or pages that lost the most clicks versus the comparison period
+- `gsc insights lost-queries`: Queries or pages returned in the comparison period but not now (no longer exposed)
+- `gsc insights low-ctr`: Queries whose CTR is well below this site's median for the same position
+- `gsc insights new-queries`: Queries or pages returned now but not in the comparison period (newly exposed)
+- `gsc insights striking-distance`: Queries ranking just off the top (average position 4 to 20) with real impressions
+
+### inspect
+
+URL Inspection: Google's indexed view of URLs (not a live test)
+
+### login
+
+Alias of auth login
+
+### performance
+
+Totals for a period: clicks, impressions, CTR, average position
+
+### query
+
+Search Analytics with every API option (dimensions, filters, types, data state)
+
+### report-bug
+
+Report a bug in this CLI to its maintainers (scrubbed GitHub issue)
+
+### sitemaps
+
+List, inspect, submit, and delete sitemaps for a property
+
+- `gsc sitemaps delete`: Delete a sitemap from the report (Google may still crawl it)
+- `gsc sitemaps get`: Show one sitemap's status, errors, and warnings
+- `gsc sitemaps list`: List submitted sitemaps
+- `gsc sitemaps submit`: Submit a sitemap URL for the property
+
+### sites
+
+List and manage Search Console properties
+
+- `gsc sites add`: Add a property to your Search Console list (does not verify ownership)
+- `gsc sites get`: Show one property (default: the profile's site)
+- `gsc sites list`: List properties you can access and your permission level
+- `gsc sites remove`: Remove a property from your Search Console list
+- `gsc sites use`: Set the profile's default site
+
+### status
+
+Alias of auth status
+
+### top
+
+Top queries, pages, countries, devices, or search appearances
+
+- `gsc top appearance`: Search appearance types (filter on one with --filter 'searchAppearance = VALUE' in gsc query)
+- `gsc top countries`: Clicks and impressions by country (ISO 3166-1 alpha-3)
+- `gsc top devices`: Clicks and impressions by device
+- `gsc top pages`: Top pages by clicks
+- `gsc top queries`: Top search queries by clicks
+
+### trend
+
+Clicks, impressions, CTR, and position over time
+
+### update
+
+Update gsc to the latest release (SHA-256 verified)
+
+### version
+
+Print build information
+
+## Reporting bugs
+
+`gsc report-bug -t "<what broke>" -d "<what you ran, expected, got>"` files a public GitHub issue on
+piyush-gambhir/gsc-cli (label `agent-report`) through `gh`, or prints a prefilled link without it. The last
+failed command (within 15 minutes) and its error are attached. Everything is scrubbed first: the command keeps
+only command words and flag names; the values typed on it are also removed from the error, as are tokens,
+emails, URLs (property URLs included), hosts, IPs, ids, numbers of 6+ digits, names after words like
+"property" or "user", bracketed and quoted text, and non-English words. Reports are public: keep property
+URLs, queries, names and ids out of the title and description. An open report with the same title gets a
+comment instead. Limit: 5 a day. `--dry-run` shows the report without filing. It needs no credentials and is
+not blocked by `--read-only`. Use it for CLI bugs, not for auth, permission, quota, input or Google outage
+errors.
+
+Turn reporting off with `NO_BUG_REPORTS=1` (every CLI that has report-bug) or `GSC_NO_BUG_REPORTS=1`: no
+failure is recorded and `report-bug` refuses to file.
+
+## Conventions
+
+- Properties: `-s` > `GSC_SITE` > the profile's default (`gsc sites use SITE`). `sc-domain:example.com` for domain properties, the exact URL-prefix (`https://www.example.com/`) otherwise; a bare host is matched against your properties.
+- Dates are Pacific Time and inclusive. `--last 7d|28d|4w|3m|16m` ends at the latest day with data; `--start`/`--end` take `YYYY-MM-DD`. Final data usually lags two to three days; run `gsc freshness` before trusting recent days. `--data-state all` includes preliminary data and JSON labels it (`first_incomplete_date`).
+- Totals come from `gsc performance`. Never sum `query` or `page` rows into site totals: anonymized queries are withheld and at most 50,000 rows per day are exposed. `complete: true` only means pagination reached the end.
+- Filters: `--filter 'DIM OP VALUE'` with `=`, `!=`, `~` (contains), `!~`, `=~` (RE2 regex), `!=~`; repeated filters are ANDed (the API has no OR).
+- `--compare previous|yoy`: rows missing from one period are `null`, not zero; CTR changes are percentage points.
+- `--limit` defaults to 1,000 rows (25 for `top`); `--all` fetches every exposed row.
+- `gsc inspect` is Google's indexed view, not a live test, and cannot request indexing. Quota: 2,000 inspections per property per day, 600 per minute; it paces itself and stops at the quota.
+- Search Analytics has unpublished load quotas; prefer narrow ranges and avoid page+query grouping over long ranges. No automatic retries except `export --retry N`.
+- Effects: `gsc commands -o json` lists each command's `effect` (read, remote_write, local_write); `gsc commands resolve -- <args>` reports it for one command line without running it. `query` and `inspect` POST but only read.
+- `--read-only` (or `GSC_READ_ONLY=1`) blocks remote writes (`sites add/remove`, `sitemaps submit/delete`, non-read `api` calls), local credential changes, `auth token`, and self-update, even as a dry run. Destructive commands and `update` confirm, or need `--yes` under `--no-input`.
+- CSV output prefixes cells starting with `=`, `+`, `-`, `@` with an apostrophe.
+
+## Environment variables
+
+| Variable | Meaning |
+| --- | --- |
+| `GSC_ACCESS_TOKEN` | Raw access token (highest precedence) |
+| `GSC_CREDENTIALS` | Google credential JSON file |
+| `GSC_CLIENT_ID`, `GSC_CLIENT_SECRET` | Override the built-in OAuth client |
+| `GSC_PROFILE`, `GSC_SITE` | Default profile and property |
+| `GSC_CONFIG` | Config file path (default `~/.config/gsc-cli/config.yaml`, XDG-aware) |
+| `GSC_READ_ONLY`, `GSC_NO_INPUT`, `GSC_QUIET`, `GSC_VERBOSE` | Same as the flags (`1` or `true`) |
+| `GSC_NO_UPDATE_NOTIFIER`, `NO_UPDATE_NOTIFIER` | Turn off the daily update notice (also off under `CI`) |
+| `GSC_NO_BUG_REPORTS`, `NO_BUG_REPORTS` | Turn off `report-bug` and the recording of failed commands |
+
+## Errors
+
+Every failure exits 1. Under `-o json` stderr is `{"error": "...", "kind": "...", "status": N, "reason": "...", "retry_after": "..."}` (API fields when Google answered). `kind` is one of `auth` (log in again), `permission`, `not_found`, `rate_limit` (wait for `retry_after`; do not loop), `usage`, `read_only`, `confirmation_required` (ask, then pass `--yes`), `server`, `timeout`, `network`, `invalid_request`. Tokens and client secrets are redacted from errors and logs.

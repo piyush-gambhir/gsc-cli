@@ -35,7 +35,7 @@ func isolate(t *testing.T) {
 	t.Helper()
 	keyring.MockInit()
 	t.Setenv("GSC_CONFIG", filepath.Join(t.TempDir(), "config.yaml"))
-	for _, name := range []string{"GSC_ACCESS_TOKEN", "GSC_CREDENTIALS", "GSC_PROFILE", "GSC_SITE", "GSC_NO_INPUT", "GSC_QUIET", "GSC_VERBOSE", "GSC_READ_ONLY", "GSC_CLIENT_ID", "GSC_CLIENT_SECRET", "GOOGLE_APPLICATION_CREDENTIALS"} {
+	for _, name := range []string{"GSC_ACCESS_TOKEN", "GSC_CREDENTIALS", "GSC_PROFILE", "GSC_SITE", "GSC_NO_INPUT", "GSC_QUIET", "GSC_VERBOSE", "GSC_READ_ONLY", "GSC_CLIENT_ID", "GSC_CLIENT_SECRET", "GOOGLE_APPLICATION_CREDENTIALS", "GSC_NO_BUG_REPORTS", "NO_BUG_REPORTS"} {
 		t.Setenv(name, "")
 	}
 }

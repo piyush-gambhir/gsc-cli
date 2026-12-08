@@ -10,6 +10,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"runtime/debug"
 	"strings"
 	"sync"
 	"time"
@@ -127,7 +128,7 @@ func newRoot(a *app) *cobra.Command {
 	f.BoolVarP(&a.yes, "yes", "y", false, "Confirm destructive commands and updates without prompting")
 
 	root.AddCommand(a.auth(), a.configCmd(), a.sites(), a.sitemaps(), a.query(), a.performance(), a.top(), a.trend(),
-		a.freshness(), a.inspect(), a.export(), a.insights(), a.api(), a.doctor(), a.update(), a.commandsCmd())
+		a.freshness(), a.inspect(), a.export(), a.insights(), a.api(), a.doctor(), a.update(), a.commandsCmd(), a.reportBugCmd())
 	login := a.login()
 	login.Use = "login"
 	login.Short = "Alias of auth login"
@@ -235,9 +236,16 @@ func Run(ctx context.Context, args []string, in io.Reader, out, errOut io.Writer
 	return a.run(ctx, args)
 }
 
-func (a *app) run(ctx context.Context, args []string) int {
+func (a *app) run(ctx context.Context, args []string) (code int) {
 	root := newRoot(a)
 	root.SetArgs(args)
+	defer func() {
+		if r := recover(); r != nil {
+			a.recordFailure(root, args, fmt.Errorf("panic: %v\n%s", r, debug.Stack()))
+			fmt.Fprint(a.errOut, crashed(r))
+			code = 1 // every failure exits 1
+		}
+	}()
 	err := root.ExecuteContext(ctx)
 	if err == nil {
 		return 0
@@ -248,6 +256,7 @@ func (a *app) run(ctx context.Context, args []string) int {
 			message = strings.ReplaceAll(message, secret, "[REDACTED]")
 		}
 	}
+	a.recordFailure(root, args, errors.New(message))
 	payload := map[string]any{"error": message, "kind": errorKind(err)}
 	if apiErr, ok := errors.AsType[*client.APIError](err); ok {
 		payload["status"] = apiErr.Status
