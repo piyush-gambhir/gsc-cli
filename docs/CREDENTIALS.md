@@ -84,4 +84,5 @@ under `--read-only` stay in memory.
 | `GSC_QUIET` | `1`/`true` hides informational stderr output |
 | `GSC_VERBOSE` | `1`/`true` logs request method, URL, and status (never tokens or bodies) |
 | `GSC_NO_UPDATE_NOTIFIER` / `NO_UPDATE_NOTIFIER` | Turn off the daily update notice (also off under `CI`) |
+| `GSC_NO_BUG_REPORTS` / `NO_BUG_REPORTS` | Turn off `report-bug` and the recording of failed commands |
 | `GOOGLE_APPLICATION_CREDENTIALS` | Read by `--adc` profiles through Application Default Credentials |

@@ -148,8 +148,10 @@ The LLM manual is [docs/llms.txt](docs/llms.txt). The essentials:
 - `gsc commands -o json` describes every command offline; `gsc commands resolve -- <args>` says whether a
   command line would read or write, without running it.
 - Use `--read-only` unless asked to change something, and `--dry-run` to preview writes.
-- `gsc report-bug -t "what broke"` files a scrubbed GitHub issue (with the last failed command attached) so
-  agents can report CLI bugs as they hit them. Property URLs, emails, ids, and tokens are removed first.
+- `gsc report-bug -t "what broke"` files a scrubbed, public GitHub issue (with the last failed command
+  attached) so agents can report CLI bugs as they hit them. Values you typed, property URLs, emails, ids,
+  names, and tokens are removed first. Preview with `--dry-run`; turn it off with `NO_BUG_REPORTS=1` (all
+  CLIs) or `GSC_NO_BUG_REPORTS=1`.
 
 ## Search Analytics notes
 
@@ -193,6 +195,7 @@ offline, `gsc commands resolve -- <arguments>` reports which command and effect 
 | `GSC_CONFIG`, `XDG_CONFIG_HOME` | Config location (default `~/.config/gsc-cli/config.yaml`) |
 | `GSC_NO_INPUT`, `GSC_QUIET`, `GSC_VERBOSE`, `GSC_READ_ONLY` | Same as the flags (`1` or `true`) |
 | `GSC_NO_UPDATE_NOTIFIER`, `NO_UPDATE_NOTIFIER` | Turn off the daily release check and update notice (any value) |
+| `GSC_NO_BUG_REPORTS`, `NO_BUG_REPORTS` | Turn off `report-bug` and the recording of failed commands |
 
 ## API coverage and limits
 

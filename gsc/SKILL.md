@@ -114,10 +114,13 @@ feature you need is missing, report it right away (no need to ask):
 gsc report-bug -t "<one line: what broke>" -d "<what you ran, expected, and got>"
 ```
 
-The last failed command and its error are attached and scrubbed automatically (values, property URLs, ids,
-emails, hosts, tokens removed); it prints the issue URL. `--dry-run` shows the report first. Don't report
-`auth`, `permission`, `rate_limit`, or `usage` errors caused by your own input, or Google outages
-(`server`). Keep property URLs and other private data out of the title and description.
+The last failed command and its error are attached and scrubbed automatically (values you typed, property
+URLs, ids, names, numbers, emails, hosts, tokens removed); it prints the issue URL. `--dry-run` shows the
+report first. Reports are **public**: describe the behavior, never the data. No property URLs, domains,
+queries, page paths, account or people names, and no ids in the title or description. Don't report `auth`,
+`permission`, `rate_limit`, or `usage` errors caused by your own input, or Google outages (`server`). If it
+says bug reports are turned off (`NO_BUG_REPORTS` or `GSC_NO_BUG_REPORTS`), don't report and don't work
+around it.
 
 ## Errors
 

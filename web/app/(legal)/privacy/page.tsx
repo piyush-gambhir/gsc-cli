@@ -161,8 +161,11 @@ export default function PrivacyPage() {
           <code>piyush-gambhir/gsc-cli</code> repository through your own GitHub CLI
           (<code>gh</code>), or prints a link for you to open. The report holds the CLI
           version, operating system, auth method and the last failed command with every
-          value removed; emails, URLs, hosts, ids, tokens and quoted text are scrubbed from
-          the error and from what you write. Use <code>--dry-run</code> to see it first.
+          value removed; the values you typed, emails, URLs, hosts, ids, names, tokens and
+          quoted text are scrubbed from the error and from what you write. Use{' '}
+          <code>--dry-run</code> to see it first. To turn bug reporting off, set{' '}
+          <code>GSC_NO_BUG_REPORTS=1</code> or <code>NO_BUG_REPORTS=1</code>: no failed
+          command is recorded and <code>gsc report-bug</code> refuses to file.
         </li>
       </ul>
       <p>

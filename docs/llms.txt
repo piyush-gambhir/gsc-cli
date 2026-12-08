@@ -168,13 +168,19 @@ Print build information
 
 ## Reporting bugs
 
-`gsc report-bug -t "<what broke>" -d "<what you ran, expected, got>"` files a GitHub issue on
+`gsc report-bug -t "<what broke>" -d "<what you ran, expected, got>"` files a public GitHub issue on
 piyush-gambhir/gsc-cli (label `agent-report`) through `gh`, or prints a prefilled link without it. The last
 failed command (within 15 minutes) and its error are attached. Everything is scrubbed first: the command keeps
-only command words and flag names; tokens, emails, URLs (property URLs included), hosts, IPs, ids and quoted
-text are removed. An open report with the same title gets a comment instead. Limit: 5 a day. `--dry-run` shows
-the report without filing. It needs no credentials and is not blocked by `--read-only`. Use it for CLI bugs,
-not for auth, permission, quota, input or Google outage errors.
+only command words and flag names; the values typed on it are also removed from the error, as are tokens,
+emails, URLs (property URLs included), hosts, IPs, ids, numbers of 6+ digits, names after words like
+"property" or "user", bracketed and quoted text, and non-English words. Reports are public: keep property
+URLs, queries, names and ids out of the title and description. An open report with the same title gets a
+comment instead. Limit: 5 a day. `--dry-run` shows the report without filing. It needs no credentials and is
+not blocked by `--read-only`. Use it for CLI bugs, not for auth, permission, quota, input or Google outage
+errors.
+
+Turn reporting off with `NO_BUG_REPORTS=1` (every CLI that has report-bug) or `GSC_NO_BUG_REPORTS=1`: no
+failure is recorded and `report-bug` refuses to file.
 
 ## Conventions
 
@@ -201,6 +207,7 @@ not for auth, permission, quota, input or Google outage errors.
 | `GSC_CONFIG` | Config file path (default `~/.config/gsc-cli/config.yaml`, XDG-aware) |
 | `GSC_READ_ONLY`, `GSC_NO_INPUT`, `GSC_QUIET`, `GSC_VERBOSE` | Same as the flags (`1` or `true`) |
 | `GSC_NO_UPDATE_NOTIFIER`, `NO_UPDATE_NOTIFIER` | Turn off the daily update notice (also off under `CI`) |
+| `GSC_NO_BUG_REPORTS`, `NO_BUG_REPORTS` | Turn off `report-bug` and the recording of failed commands |
 
 ## Errors
 

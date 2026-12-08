@@ -104,3 +104,54 @@ func TestReportBugWithoutGHPrintsLink(t *testing.T) {
 		t.Fatalf("%d %q %q", r.code, r.out, r.errOut)
 	}
 }
+
+func TestReportBugRemovesTypedValuesFromError(t *testing.T) {
+	isolate(t)
+	t.Setenv("GSC_NO_UPDATE_NOTIFIER", "1")
+	fakeGH(t, `[]`)
+	f := newFake(t)
+	f.inspect = func(string) (int, string) {
+		return 400, `{"error":{"code":400,"message":"page zorblaxco-launch is not part of this property"}}`
+	}
+	t.Setenv("GSC_ACCESS_TOKEN", "ya29.privatetoken0123456789")
+	if r := cli(t, f, now, "", "inspect", "https://example.com/zorblaxco-launch", "-s", "sc-domain:example.com"); r.code == 0 {
+		t.Fatalf("expected inspect to fail: %q", r.out)
+	}
+	t.Setenv("GSC_ACCESS_TOKEN", "")
+	r := cli(t, f, now, "", "report-bug", "-t", "inspect fails", "--dry-run")
+	if r.code != 0 || !strings.Contains(r.out, "### Error") || !strings.Contains(r.out, "not part of this property") {
+		t.Fatalf("%d %q %q", r.code, r.out, r.errOut)
+	}
+	if strings.Contains(strings.ToLower(r.out), "zorblaxco") {
+		t.Fatalf("report kept a typed value:\n%s", r.out)
+	}
+}
+
+func TestReportBugOffSwitch(t *testing.T) {
+	isolate(t)
+	t.Setenv("GSC_NO_UPDATE_NOTIFIER", "1")
+	log := fakeGH(t, `[]`)
+	t.Setenv("GSC_NO_BUG_REPORTS", "1")
+	f := newFake(t)
+	f.inspect = func(string) (int, string) {
+		return 400, `{"error":{"code":400,"message":"bad request"}}`
+	}
+	t.Setenv("GSC_ACCESS_TOKEN", "ya29.privatetoken0123456789")
+	if r := cli(t, f, now, "", "inspect", "https://example.com/p", "-s", "sc-domain:example.com"); r.code == 0 {
+		t.Fatalf("expected inspect to fail: %q", r.out)
+	}
+	t.Setenv("GSC_ACCESS_TOKEN", "")
+	if _, err := os.Stat(filepath.Join(filepath.Dir(os.Getenv("GSC_CONFIG")), "last-failure.json")); err == nil {
+		t.Fatal("a failure was recorded with GSC_NO_BUG_REPORTS=1")
+	}
+	r := cli(t, f, now, "", "report-bug", "-t", "something broke")
+	if r.code == 0 || !strings.Contains(r.errOut, "GSC_NO_BUG_REPORTS") {
+		t.Fatalf("report-bug while off: %d %q", r.code, r.errOut)
+	}
+	if calls, _ := os.ReadFile(log); len(calls) != 0 {
+		t.Fatalf("gh was called while reporting is off: %s", calls)
+	}
+	if msg := crashed("boom"); strings.Contains(msg, "report-bug") {
+		t.Fatalf("crash hint mentions report-bug while off: %q", msg)
+	}
+}

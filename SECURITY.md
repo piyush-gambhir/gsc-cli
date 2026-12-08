@@ -23,8 +23,10 @@ after SHA-256 checksum verification, extracting only the `gsc` (or `gsc.exe`) re
 failed update leaves the old binary in place.
 
 `gsc report-bug` files public GitHub issues, only when run. Before anything leaves the machine it masks
-every command argument and removes tokens, emails, URLs (property URLs included), hosts, IPs, and ids from
-the error text and from the title and description; only the version, OS, and auth method name are added. Its
+every command argument and removes the typed values, tokens, emails, URLs (property URLs included), hosts,
+IPs, ids, long numbers, names, and bracketed and quoted text from the error text and from the title and
+description; only the version, OS, and auth method name are added. `NO_BUG_REPORTS=1` or
+`GSC_NO_BUG_REPORTS=1` turns reporting off entirely. Its
 local state (`last-failure.json`, `reports.json`) is written with mode 0600 in the config directory.
 
 In an interactive terminal, `gsc` reads the latest release from the github.com release page at most once a

@@ -63,7 +63,7 @@ func (a *app) reportBugCmd() *cobra.Command {
 		Use:     "report-bug",
 		Aliases: []string{"bug", "report"},
 		Short:   "Report a bug in this CLI to its maintainers (scrubbed GitHub issue)",
-		Long: `Report a bug in this CLI as a GitHub issue on ` + reportRepo + `.
+		Long: `Report a bug in this CLI as a public GitHub issue on ` + reportRepo + `.
 
 Use it when the CLI itself misbehaves: a crash, wrong or missing output, a
 confusing error, a flag that does not work, or a missing feature you needed.
@@ -73,8 +73,13 @@ The last failed gsc command (if it failed in the last 15 minutes) is attached
 automatically. Everything is scrubbed before it leaves your machine: the
 command keeps only its words and flag names, and tokens, emails, URLs (your
 property URLs included), hosts, IPs, ids and quoted text are removed from the
-error and from your title and description. The report includes the CLI version,
-OS and auth method, never your properties or account.
+error and from your title and description, as are the values you typed if
+Google echoes them back. The report includes the CLI version, OS and auth
+method, never your properties or account.
+
+Reports are public. To turn reporting off, set NO_BUG_REPORTS=1 (every CLI by
+this author) or GSC_NO_BUG_REPORTS=1 (this one): nothing is recorded and
+report-bug refuses to file.
 
 Filed with the GitHub CLI (gh) when it is installed and signed in; an open
 report with the same title gets a comment instead of a duplicate. Without gh,
@@ -137,8 +142,9 @@ func failedRecently(at string) bool {
 	return err == nil && time.Since(t) < recentFailure
 }
 
-// maskedCommandLine renders args with every value replaced, for bug reports.
-func maskedCommandLine(root *cobra.Command, args []string) string {
+// maskedCommandLine renders args with every value replaced, for bug reports,
+// and returns the values so they can be removed from the error text too.
+func maskedCommandLine(root *cobra.Command, args []string) (string, []string) {
 	cur := root
 	isCommand := func(word string, _ int) bool {
 		for _, c := range cur.Commands() {
@@ -165,7 +171,7 @@ func maskedCommandLine(root *cobra.Command, args []string) string {
 		}
 		return false
 	}
-	return report.MaskArgs("gsc", args, isCommand, takesValue)
+	return report.MaskArgsValues("gsc", args, isCommand, takesValue)
 }
 
 // recordFailure keeps a scrubbed copy of a failed command for report-bug.
@@ -173,10 +179,17 @@ func (a *app) recordFailure(root *cobra.Command, args []string, err error) {
 	if len(args) > 0 && (args[0] == "report-bug" || args[0] == "bug" || args[0] == "report") {
 		return
 	}
-	report.RecordFailure(a.reportConfig(), maskedCommandLine(root, args), err)
+	rc := a.reportConfig()
+	masked, values := maskedCommandLine(root, args)
+	rc.Values = values
+	report.RecordFailure(rc, masked, err)
 }
 
 // crashed is printed when a command panics.
 func crashed(r any) string {
-	return fmt.Sprintf("gsc crashed: %v\nThis is a bug. Report it (details are scrubbed first):\n  gsc report-bug -t \"crash: <what you ran>\"\n", strings.TrimSpace(fmt.Sprint(r)))
+	msg := fmt.Sprintf("gsc crashed: %v\n", strings.TrimSpace(fmt.Sprint(r)))
+	if off, _ := report.Disabled("gsc"); !off {
+		msg += "This is a bug. Report it (details are scrubbed first):\n  gsc report-bug -t \"crash: <what you ran>\"\n"
+	}
+	return msg
 }

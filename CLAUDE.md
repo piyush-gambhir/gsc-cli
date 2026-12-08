@@ -39,9 +39,13 @@ Use `gsc --help` and `docs/commands.md` for current flags. See `gsc/SKILL.md` fo
 
 ## Bug reports from agents
 
-`gsc report-bug` (`cmd/report.go`, `internal/report`) files scrubbed GitHub issues labeled `agent-report`.
-`app.run` in `cmd/root.go` records every failed command (masked) and panic for it; a panic still exits 1.
-`internal/report` is copied verbatim from linear-cli and is dependency-free; keep the copies in sync.
+`gsc report-bug` (`cmd/report.go`, `internal/report`) files scrubbed public GitHub issues labeled
+`agent-report`. `app.run` in `cmd/root.go` records every failed command (masked, with its typed values removed
+from the error via `MaskArgsValues` and `Config.Values`) and panic for it; a panic still exits 1.
+`NO_BUG_REPORTS` or `GSC_NO_BUG_REPORTS` turns all of it off (`report.Disabled`), including the crash hint.
+Reports are public, so scrubbing errs toward removing too much. `internal/report` is dependency-free and
+copied verbatim from the reference copy in linear-cli; never edit it here, change it there first and keep the
+copies in sync.
 `reportHosts` may list only public Google API hosts that are identical for every user: property URLs
 identify the user and must stay scrubbed. Triage with
 `gh issue list -R piyush-gambhir/gsc-cli --label agent-report`.
