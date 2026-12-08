@@ -117,6 +117,8 @@ against your properties.
 | `insights striking-distance\|low-ctr\|cannibalization\|decliners\|new-queries\|lost-queries` | Opportunities computed locally, thresholds printed |
 | `api METHOD PATH` | Raw authenticated request (escape hatch for new API methods) |
 | `doctor` | Check config, credentials, keychain, scopes, and `PATH` (`--online` adds one API call) |
+| `commands`, `commands resolve` | Every command, flag, and effect, offline (for agents) |
+| `report-bug` | File a scrubbed bug report on this repository (for agents) |
 | `completion`, `version`, `update [--check]` | Shell completion, build info, self-update |
 
 The complete flag reference is [docs/commands.md](docs/commands.md), generated from the command tree.
@@ -124,7 +126,8 @@ The complete flag reference is [docs/commands.md](docs/commands.md), generated f
 ## Authentication
 
 `gsc auth login` is the easy path: it opens Google's consent page, stores the refresh token in the OS keychain,
-and picks your default site. Other methods, all described in [docs/auth.md](docs/auth.md):
+and picks your default site. Other methods, all described in [docs/auth.md](docs/auth.md) (summary of
+precedence, profiles, and storage: [docs/CREDENTIALS.md](docs/CREDENTIALS.md)):
 
 - `--no-browser` for SSH sessions (approve on any device, paste the redirected URL back).
 - `--client-secret-file` or `GSC_CLIENT_ID`/`GSC_CLIENT_SECRET` for your own OAuth client.
@@ -135,6 +138,18 @@ and picks your default site. Other methods, all described in [docs/auth.md](docs
 Tokens are never printed except by `gsc auth token`, never logged, and never sent through HTTP redirects.
 Without a keychain service, login stops and offers `--insecure-storage` (a 0600 file) rather than writing
 plaintext silently.
+
+## For AI agents
+
+Agents should read [gsc/SKILL.md](gsc/SKILL.md) (install with `npx skills add piyush-gambhir/gsc-cli@gsc`).
+The LLM manual is [docs/llms.txt](docs/llms.txt). The essentials:
+
+- Run commands with `-o json --no-input`; data is on stdout, structured errors (with a `kind`) on stderr.
+- `gsc commands -o json` describes every command offline; `gsc commands resolve -- <args>` says whether a
+  command line would read or write, without running it.
+- Use `--read-only` unless asked to change something, and `--dry-run` to preview writes.
+- `gsc report-bug -t "what broke"` files a scrubbed GitHub issue (with the last failed command attached) so
+  agents can report CLI bugs as they hit them. Property URLs, emails, ids, and tokens are removed first.
 
 ## Search Analytics notes
 

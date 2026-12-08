@@ -32,5 +32,16 @@ Use `gsc --help` and `docs/commands.md` for current flags. See `gsc/SKILL.md` fo
 - Work directly on `main`: commit (signed) and push there, no branches or pull requests. The owner's admin
   role bypasses the ruleset, so run `make test` and `make vet` before pushing because CI checks no longer
   gate the push. Outside contributors still use pull requests (CONTRIBUTING.md).
+- When commands, flags, or auth change, also update `docs/llms.txt` (every top-level command is listed there)
+  and `docs/CREDENTIALS.md`; `make docs` refreshes `gsc/references/`.
 - Releases: bump `cli-go/VERSION`; pushing it to `main` tags and publishes it. Never push release tags by
   hand.
+
+## Bug reports from agents
+
+`gsc report-bug` (`cmd/report.go`, `internal/report`) files scrubbed GitHub issues labeled `agent-report`.
+`app.run` in `cmd/root.go` records every failed command (masked) and panic for it; a panic still exits 1.
+`internal/report` is copied verbatim from linear-cli and is dependency-free; keep the copies in sync.
+`reportHosts` may list only public Google API hosts that are identical for every user: property URLs
+identify the user and must stay scrubbed. Triage with
+`gh issue list -R piyush-gambhir/gsc-cli --label agent-report`.

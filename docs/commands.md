@@ -719,6 +719,46 @@ gsc query [flags]
       --type string                  Search type: web (default), image, video, news, discover, googleNews
 ```
 
+## gsc report-bug
+
+Report a bug in this CLI to its maintainers (scrubbed GitHub issue)
+
+Report a bug in this CLI as a GitHub issue on piyush-gambhir/gsc-cli.
+
+Use it when the CLI itself misbehaves: a crash, wrong or missing output, a
+confusing error, a flag that does not work, or a missing feature you needed.
+Not for login problems, typos, permission errors, quota limits or Google outages.
+
+The last failed gsc command (if it failed in the last 15 minutes) is attached
+automatically. Everything is scrubbed before it leaves your machine: the
+command keeps only its words and flag names, and tokens, emails, URLs (your
+property URLs included), hosts, IPs, ids and quoted text are removed from the
+error and from your title and description. The report includes the CLI version,
+OS and auth method, never your properties or account.
+
+Filed with the GitHub CLI (gh) when it is installed and signed in; an open
+report with the same title gets a comment instead of a duplicate. Without gh,
+a prefilled link to open the issue is printed. At most 5 reports a day.
+--dry-run shows the report without filing it. Needs no Google credentials and
+is not blocked by --read-only.
+
+```text
+gsc report-bug [flags]
+```
+
+```bash
+  gsc report-bug -t "top queries ignores --last" -d "Ran top queries --last 7d; rows covered 28 days"
+  gsc report-bug -t "crash on inspect --file" --dry-run
+```
+
+```text
+  -d, --description string     What you ran, what you expected, what happened instead
+  -h, --help[=true|false]      help for report-bug
+      --last[=true|false]      Attach the last failed command even if it is older than 15 minutes
+      --no-last[=true|false]   Do not attach the last failed command
+  -t, --title string           One line: what broke (required)
+```
+
 ## gsc sitemaps
 
 List, inspect, submit, and delete sitemaps for a property

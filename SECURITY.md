@@ -22,6 +22,11 @@ Remote writes (`sites add/remove`, `sitemaps submit/delete`, and non-read `gsc a
 after SHA-256 checksum verification, extracting only the `gsc` (or `gsc.exe`) regular file from the archive; a
 failed update leaves the old binary in place.
 
+`gsc report-bug` files public GitHub issues, only when run. Before anything leaves the machine it masks
+every command argument and removes tokens, emails, URLs (property URLs included), hosts, IPs, and ids from
+the error text and from the title and description; only the version, OS, and auth method name are added. Its
+local state (`last-failure.json`, `reports.json`) is written with mode 0600 in the config directory.
+
 In an interactive terminal, `gsc` reads the latest release from the github.com release page at most once a
 day (an anonymous request with no account or usage data; not the GitHub API) to print an update notice.
 The automatic check never runs when stderr is not a terminal or `CI` is set, and `GSC_NO_UPDATE_NOTIFIER=1`,

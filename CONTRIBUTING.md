@@ -18,6 +18,9 @@ Endpoint contracts live in `internal/client`, credentials in `internal/auth` and
 building and analysis in `internal/analytics`, and command composition in `cmd`. Keep local validation ahead
 of credential resolution and network requests.
 
+When commands, flags, or auth change, also update `README.md`, `gsc/SKILL.md`, `docs/llms.txt` (lists every
+top-level command), and `docs/CREDENTIALS.md`, then run `make docs`.
+
 When adding or reclassifying a command, update its annotations and the digest in
 `cmd/agent_safety_manifest_test.go`. When Google changes the API, follow the refresh procedure in
 `docs/compatibility.md`; `TestAPICoverage` lists what needs mapping.
