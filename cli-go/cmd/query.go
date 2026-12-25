@@ -222,15 +222,17 @@ func (a *app) latestDate(ctx context.Context, cl *client.Client, site string, re
 	return latest, resp, nil
 }
 
-func (a *app) finalize(ctx context.Context, cl *client.Client, site string, sp *spec, estimateOnly bool) error {
+func (a *app) finalize(ctx context.Context, cl *client.Client, site string, sp *spec, estimateOnly bool) (analytics.Date, string, error) {
 	req := &sp.req
+	var rawLatest analytics.Date
+	var probeState string
 	if sp.last != "" {
 		var end analytics.Date
 		switch {
 		case sp.end != "":
 			d, err := analytics.ParseDate(sp.end)
 			if err != nil {
-				return withKind(kindUsage, err)
+				return analytics.Date{}, "", withKind(kindUsage, err)
 			}
 			end = d
 		case estimateOnly:
@@ -243,8 +245,9 @@ func (a *app) finalize(ctx context.Context, cl *client.Client, site string, sp *
 			}
 			latest, _, err := a.latestDate(ctx, cl, site, *req, state)
 			if err != nil {
-				return err
+				return analytics.Date{}, "", err
 			}
+			rawLatest, probeState = latest, state
 			if latest.IsZero() {
 				latest = a.today().AddDays(-3)
 				a.warn("no %s data in the last 10 days; ending --last at %s", state, latest)
@@ -255,7 +258,7 @@ func (a *app) finalize(ctx context.Context, cl *client.Client, site string, sp *
 		}
 		r, err := analytics.LastRange(sp.last, end)
 		if err != nil {
-			return withKind(kindUsage, err)
+			return analytics.Date{}, "", withKind(kindUsage, err)
 		}
 		oldest := analytics.RetentionStart(a.today())
 		if slices.Contains(req.Dimensions, "hour") {
@@ -269,12 +272,12 @@ func (a *app) finalize(ctx context.Context, cl *client.Client, site string, sp *
 	}
 	warnings, err := analytics.Normalize(req, a.today())
 	if err != nil {
-		return withKind(kindUsage, err)
+		return analytics.Date{}, "", withKind(kindUsage, err)
 	}
 	for _, w := range warnings {
 		a.warn("%s", w)
 	}
-	return nil
+	return rawLatest, probeState, nil
 }
 
 func (a *app) runQuery(cmd *cobra.Command, q *queryFlags) (any, *analytics.Result, error) {
@@ -284,7 +287,7 @@ func (a *app) runQuery(cmd *cobra.Command, q *queryFlags) (any, *analytics.Resul
 		return nil, nil, withKind(kindUsage, err)
 	}
 	if q.printRequest {
-		if err := a.finalize(ctx, nil, "", sp, true); err != nil {
+		if _, _, err := a.finalize(ctx, nil, "", sp, true); err != nil {
 			return nil, nil, err
 		}
 		if q.limit > 0 {
@@ -300,7 +303,7 @@ func (a *app) runQuery(cmd *cobra.Command, q *queryFlags) (any, *analytics.Resul
 	if err != nil {
 		return nil, nil, err
 	}
-	if err := a.finalize(ctx, cl, site, sp, false); err != nil {
+	if _, _, err := a.finalize(ctx, cl, site, sp, false); err != nil {
 		return nil, nil, err
 	}
 	if q.raw {

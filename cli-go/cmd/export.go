@@ -43,14 +43,17 @@ func (a *app) export() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			if err := a.finalize(ctx, cl, site, sp, false); err != nil {
+			finalThrough, probeState, err := a.finalize(ctx, cl, site, sp, false)
+			if err != nil {
 				return err
 			}
 			start, _ := analytics.ParseDate(sp.req.StartDate)
 			end, _ := analytics.ParseDate(sp.req.EndDate)
-			finalThrough, _, err := a.latestDate(ctx, cl, site, sp.req, "final")
-			if err != nil {
-				return err
+			if probeState != "final" {
+				finalThrough, _, err = a.latestDate(ctx, cl, site, sp.req, "final")
+				if err != nil {
+					return err
+				}
 			}
 			if finalThrough.IsZero() {
 				finalThrough = a.today().AddDays(-11)
