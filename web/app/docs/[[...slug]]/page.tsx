@@ -17,7 +17,7 @@ import { site } from '@/lib/site';
 import { siteUrl } from '@/lib/shared';
 
 function getMetadataDescription(title: string) {
-  return `${title}: independent, unofficial Google Search Console CLI (gsc) for people and coding agents, with JSON output, read-only safety, and dry runs.`;
+  return `${title}: independent, unofficial Google Search Console CLI (gsc) for coding agents, with JSON output, read-only safety, and dry runs.`;
 }
 
 export default async function Page(props: PageProps<'/docs/[[...slug]]'>) {

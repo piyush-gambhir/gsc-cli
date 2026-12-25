@@ -3,8 +3,28 @@ title: Agents
 description: Run gsc from coding agents with JSON output, structured errors, read-only mode, dry runs, and the Search Console rules an agent must not get wrong.
 ---
 
-`gsc` is built for coding agents as much as for people. Any agent or harness that can run shell commands
+`gsc` is made for coding agents first. People can use it too. Any agent or harness that can run shell commands
 can use it; nothing else is needed.
+
+## Hand it to your agent
+
+Send your agent this message:
+
+```text
+Set up gsc-cli for me.
+Read https://projects.piyushgambhir.com/gsc-cli/llms.txt and follow the steps there.
+Check with me before you change anything in Search Console.
+```
+
+[`llms.txt`](https://projects.piyushgambhir.com/gsc-cli/llms.txt) tells it how to install the tool, what to
+ask you to do, and which rules to follow. Signing in stays with you: run `gsc auth login` yourself, so
+no password or key passes through the conversation.
+
+To teach an agent the commands without the rest, add the skill:
+
+```bash
+npx skills add piyush-gambhir/gsc-cli@gsc
+```
 
 ## Ground rules
 

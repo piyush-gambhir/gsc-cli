@@ -3,8 +3,7 @@ import { site } from './site';
 /** The words on the home page. */
 export const home = {
   lede:
-    'See what people search for to find you, how Google sees each page, and keep a copy of the data.',
-  platforms: 'For macOS and Linux.',
+    'Your agent can see what people search for to find you, check how Google sees each page, and suggest what to improve.',
   installNote: 'This gets the latest release and puts it on your machine.',
   structuredDescription: site.description,
   keywords: [
@@ -16,6 +15,15 @@ export const home = {
     'Google Search Console automation',
     'Search Console API CLI',
   ],
+  agent: {
+    service: 'Search Console',
+    skillPath: 'gsc/SKILL.md',
+    skillCommand: 'npx skills add piyush-gambhir/gsc-cli@gsc',
+    loginCommand: 'gsc auth login',
+    checkCommand: 'gsc auth status --verify -o json',
+    resolveCommand: 'gsc commands resolve -- sites remove https://shop.example.com/',
+    envPrefix: 'GSC',
+  },
   coversIntro: 'More rows and more history than the website’s tables show.',
   areas: [
     {
