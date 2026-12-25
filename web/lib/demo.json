@@ -1,34 +1,58 @@
 {
-  "tasks": [
-    {
-      "label": "See my top searches",
-      "command": "gsc top queries --limit 8",
-      "output": "Latest final data: 2026-12-22\nquery                     clicks  impressions  ctr    position\ntrail running shoes       612     9840         6.22%  3.21\nwaterproof hiking boots   438     8125         5.39%  4.67\nwinter running gloves     371     4390         8.45%  2.85\nrunning shoe size chart   294     3105         9.47%  1.93\nhow to lace hiking boots  187     6240         3.00%  6.38\nmerino wool socks         142     7315         1.94%  8.13\nbest shoes for snow       96      5480         1.75%  9.74\nhiking boot repair        61      2210         2.76%  7.06"
-    },
-    {
-      "label": "Find easy wins",
-      "command": "gsc insights striking-distance --limit 5",
-      "output": "Latest final data: 2026-12-22\nstriking-distance: min_position=4 max_position=20 min_impressions=100\nquery                     clicks  impressions  ctr    position\nwaterproof hiking boots   438     8125         5.39%  4.67\nmerino wool socks         142     7315         1.94%  8.13\nhow to lace hiking boots  187     6240         3.00%  6.38\nbest shoes for snow       96      5480         1.75%  9.74\nrunning belt              38      3960         0.96%  12.42"
-    },
-    {
-      "label": "Follow the daily trend",
-      "command": "gsc trend --last 7d",
-      "output": "Latest final data: 2026-12-22\ndate        clicks  impressions  ctr    position\n2026-12-16  211     4502         4.69%  6.80\n2026-12-17  207     4388         4.72%  6.84\n2026-12-18  189     4120         4.59%  6.79\n2026-12-19  152     3475         4.37%  7.02\n2026-12-20  161     3610         4.46%  6.97\n2026-12-21  215     4590         4.68%  6.72\n2026-12-22  223     4705         4.74%  6.68"
-    },
-    {
-      "label": "Submit a sitemap",
-      "command": "gsc sitemaps submit https://example.com/sitemap.xml",
-      "output": "site       sc-domain:example.com\nsitemap    https://example.com/sitemap.xml\nsubmitted  true"
-    }
-  ],
-  "formats": {
-    "command": "gsc sites list",
-    "table": "permissionLevel  siteUrl\nsiteFullUser     https://blog.example.com/\nsiteOwner        https://shop.example.com/\nsiteOwner        sc-domain:example.com",
-    "json": "[\n  {\n    \"siteUrl\": \"https://blog.example.com/\",\n    \"permissionLevel\": \"siteFullUser\"\n  },\n  {\n    \"siteUrl\": \"https://shop.example.com/\",\n    \"permissionLevel\": \"siteOwner\"\n  },\n  {\n    \"siteUrl\": \"sc-domain:example.com\",\n    \"permissionLevel\": \"siteOwner\"\n  }\n]",
-    "yaml": "- siteUrl: https://blog.example.com/\n  permissionLevel: siteFullUser\n- siteUrl: https://shop.example.com/\n  permissionLevel: siteOwner\n- siteUrl: sc-domain:example.com\n  permissionLevel: siteOwner"
-  },
   "refused": {
     "command": "gsc --read-only sites remove https://shop.example.com/",
     "output": "Error: gsc sites remove changes Search Console data and is blocked by --read-only"
+  },
+  "sessions": [
+    {
+      "ask": "What should I work on next?",
+      "steps": [
+        {
+          "command": "gsc insights striking-distance --limit 5 -o json | jq -c '.rows[] | [.query, .impressions, .position]'",
+          "output": "Latest final data: 2026-12-22\nstriking-distance: min_position=4 max_position=20 min_impressions=100\n[\"waterproof hiking boots\",8125,4.671]\n[\"merino wool socks\",7315,8.127]\n[\"how to lace hiking boots\",6240,6.385]\n[\"best shoes for snow\",5480,9.743]\n[\"running belt\",3960,12.417]"
+        }
+      ],
+      "answer": "“merino wool socks”. Google showed it 7,315 times from about position 8, but only 2% of people clicked. A better title and a fuller page could move it up."
+    },
+    {
+      "ask": "How did the past week go?",
+      "steps": [
+        {
+          "command": "gsc trend --last 7d",
+          "output": "Latest final data: 2026-12-22\ndate        clicks  impressions  ctr    position\n2026-12-16  211     4502         4.69%  6.80\n2026-12-17  207     4388         4.72%  6.84\n2026-12-18  189     4120         4.59%  6.79\n2026-12-19  152     3475         4.37%  7.02\n2026-12-20  161     3610         4.46%  6.97\n2026-12-21  215     4590         4.68%  6.72\n2026-12-22  223     4705         4.74%  6.68"
+        }
+      ],
+      "answer": "Clicks dipped over the weekend, then came back. Tuesday was the best day, with 223."
+    },
+    {
+      "ask": "Send Google the new sitemap",
+      "steps": [
+        {
+          "command": "gsc sitemaps submit https://example.com/sitemap.xml --dry-run",
+          "output": "dry_run  true\nmethod   PUT\nurl      https://searchconsole.googleapis.com/webmasters/v3/sites/sc-domain%3Aexample.com/sitemaps/https%3A%2F%2Fexample.com%2Fsitemap.xml"
+        },
+        {
+          "command": "gsc sitemaps submit https://example.com/sitemap.xml",
+          "output": "site       sc-domain:example.com\nsitemap    https://example.com/sitemap.xml\nsubmitted  true"
+        }
+      ],
+      "answer": "I checked the request first, then sent it. Google has the sitemap."
+    }
+  ],
+  "resolve": {
+    "command": "gsc commands resolve -- sites remove https://shop.example.com/ | jq -c '{command, effect}'",
+    "output": "{\"command\":\"gsc sites remove\",\"effect\":\"remote_write\"}"
+  },
+  "error": {
+    "command": "gsc top queries --site https://other.example.com/ -o json 2>&1 | jq -c '{kind, reason, status}'",
+    "output": "{\"kind\":\"permission\",\"reason\":\"forbidden\",\"status\":403}"
+  },
+  "noinput": {
+    "command": "gsc --no-input sites remove https://shop.example.com/",
+    "output": "Error: Remove https://shop.example.com/ from your Search Console properties? Refusing without --yes"
+  },
+  "hand": {
+    "command": "gsc top queries --limit 8",
+    "output": "Latest final data: 2026-12-22\nquery                     clicks  impressions  ctr    position\ntrail running shoes       612     9840         6.22%  3.21\nwaterproof hiking boots   438     8125         5.39%  4.67\nwinter running gloves     371     4390         8.45%  2.85\nrunning shoe size chart   294     3105         9.47%  1.93\nhow to lace hiking boots  187     6240         3.00%  6.38\nmerino wool socks         142     7315         1.94%  8.13\nbest shoes for snow       96      5480         1.75%  9.74\nhiking boot repair        61      2210         2.76%  7.06"
   }
 }
