@@ -6,31 +6,143 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
+  changes:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 5
+    outputs:
+      go: ${{ steps.filter.outputs.go }}
+      web: ${{ steps.filter.outputs.web }}
+      release_check: ${{ steps.filter.outputs.release_check }}
+      release_full: ${{ steps.filter.outputs.release_full }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Classify changed paths
+        id: filter
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          python3 - <<'PY'
+          import os, subprocess
+
+          def emit(go, web, release_check, release_full):
+              with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+                  fh.write(f"go={'true' if go else 'false'}\n")
+                  fh.write(f"web={'true' if web else 'false'}\n")
+                  fh.write(f"release_check={'true' if release_check else 'false'}\n")
+                  fh.write(f"release_full={'true' if release_full else 'false'}\n")
+              print(f"changes: go={go} web={web} release_check={release_check} release_full={release_full}")
+
+          if os.environ.get("EVENT_NAME") != "pull_request":
+              emit(True, True, True, True)
+              raise SystemExit(0)
+
+          base = os.environ.get("BASE_SHA", "").strip()
+          if not base:
+              emit(True, True, True, True)
+              raise SystemExit(0)
+
+          res = subprocess.run(
+              ["git", "diff", "--no-renames", "--name-only", "-z", f"{base}...HEAD"],
+              capture_output=True,
+          )
+          if res.returncode != 0:
+              emit(True, True, True, True)
+              raise SystemExit(0)
+
+          files = [p.decode("utf-8", "surrogateescape") for p in res.stdout.split(b"\0") if p]
+          if not files:
+              emit(True, True, True, True)
+              raise SystemExit(0)
+
+          go = web = release_check = release_full = False
+          # Keep in sync with web/scripts/sync-reference.mjs, cli-go/cmd/coverage_test.go, and cli-go/Makefile docs target.
+          web_ref_docs = {"docs/commands.md", "docs/api-coverage.md"}
+          go_ref_docs = {"docs/commands.md", "docs/api-coverage.md", "docs/compatibility.md", "docs/auth.md"}
+          inert_files = {
+              "CLAUDE.md",
+              "CONTRIBUTING.md",
+              "SECURITY.md",
+              "PLAN.md",
+              "RESEARCH.md",
+          }
+          release_full_files = {
+              "cli-go/VERSION",
+              "cli-go/.goreleaser.yaml",
+              ".github/workflows/release.yml",
+          }
+
+          for p in files:
+              if p in release_full_files:
+                  release_full = True
+              if p.startswith("cli-go/"):
+                  go = True
+                  release_check = True
+              elif p in ("Makefile", "install.sh") or p.startswith("gsc/references/"):
+                  go = True
+              elif p.startswith("web/"):
+                  web = True
+              elif p in web_ref_docs or p in go_ref_docs:
+                  if p in web_ref_docs:
+                      web = True
+                  if p in go_ref_docs:
+                      go = True
+              elif p in ("LICENSE", "README.md"):
+                  release_check = True
+              elif p in inert_files or p.startswith("docs/") or p.startswith("gsc/"):
+                  continue
+              else:
+                  # Fail open on workflows, shared configs, or unrecognized paths.
+                  go = True
+                  web = True
+                  release_check = True
+
+          emit(go, web, release_check, release_full)
+          PY
   test:
+    name: test (${{ matrix.os }})
+    needs: changes
     strategy:
-      fail-fast: false
+      fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
-        os: [ubuntu-24.04, macos-latest, windows-latest]
-    runs-on: ${{ matrix.os }}
+        include:
+          - os: ubuntu-24.04
+            runner: ubuntu-24.04-arm
+          - os: macos-latest
+            runner: macos-latest
+          - os: windows-latest
+            runner: windows-latest
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 10
     defaults:
       run:
         working-directory: cli-go
         shell: bash
     steps:
+      - name: Skip unchanged Go checks
+        if: needs.changes.outputs.go == 'false'
+        working-directory: .
+        run: echo "No Go changes detected; skipping test matrix job."
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        if: needs.changes.outputs.go != 'false'
         with:
           persist-credentials: false
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
         id: go
+        if: needs.changes.outputs.go != 'false'
         with:
           go-version-file: cli-go/go.mod
           cache: false
       - name: Restore Go build and module cache
         id: go-cache
+        if: needs.changes.outputs.go != 'false'
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
@@ -40,47 +152,55 @@ jobs:
           restore-keys: |
             go-ci-${{ runner.os }}-${{ runner.arch }}-go${{ steps.go.outputs.go-version }}-
       - name: Restore Go analysis tools cache
-        if: matrix.os == 'ubuntu-24.04'
+        if: needs.changes.outputs.go != 'false' && matrix.os == 'ubuntu-24.04'
         id: go-tools-cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ steps.go.outputs.GOPATH }}/ci-tools
           key: go-tools-${{ runner.os }}-${{ runner.arch }}-go${{ steps.go.outputs.go-version }}-staticcheck-v0.8.2-govulncheck-v1.10.0
       - name: Install Go analysis tools
-        if: matrix.os == 'ubuntu-24.04' && steps.go-tools-cache.outputs.cache-hit != 'true'
+        if: needs.changes.outputs.go != 'false' && matrix.os == 'ubuntu-24.04' && steps.go-tools-cache.outputs.cache-hit != 'true'
         env:
           GOBIN: ${{ steps.go.outputs.GOPATH }}/ci-tools
         run: |
           mkdir -p "$GOBIN"
           go install honnef.co/go/tools/cmd/staticcheck@v0.8.2
           go install golang.org/x/vuln/cmd/govulncheck@v1.10.0
-      - run: test -z "$(gofmt -l .)"
-      - run: go vet ./...
+      - if: needs.changes.outputs.go != 'false'
+        run: test -z "$(gofmt -l .)"
+      - if: needs.changes.outputs.go != 'false'
+        run: go vet ./...
       - name: Staticcheck
-        if: matrix.os == 'ubuntu-24.04'
+        if: needs.changes.outputs.go != 'false' && matrix.os == 'ubuntu-24.04'
         run: '"${{ steps.go.outputs.GOPATH }}/ci-tools/staticcheck" -checks=all,-ST1000,-ST1003,-ST1005 ./...'
       - name: Vulnerability scan
-        if: matrix.os == 'ubuntu-24.04'
+        if: needs.changes.outputs.go != 'false' && matrix.os == 'ubuntu-24.04'
         run: '"${{ steps.go.outputs.GOPATH }}/ci-tools/govulncheck" ./...'
-      - run: go test -race -count=1 ./...
-      - run: go build ./...
+      - if: needs.changes.outputs.go != 'false' && matrix.os == 'ubuntu-24.04'
+        run: go test -race -count=1 ./...
+      - if: needs.changes.outputs.go != 'false' && matrix.os != 'ubuntu-24.04'
+        run: go test -count=1 ./...
+      - if: needs.changes.outputs.go != 'false'
+        run: go build ./...
       - name: Verify generated docs
+        if: needs.changes.outputs.go != 'false' && matrix.os == 'ubuntu-24.04'
         run: |
           make docs
           git diff --exit-code -- ../docs/commands.md ../gsc/references
       - name: Verify source install
+        if: needs.changes.outputs.go != 'false'
         run: |
           install_dir="$(mktemp -d)"
           make install "INSTALL_DIR=$install_dir"
           "$install_dir/gsc" version
       - name: Save Go analysis tools cache
-        if: matrix.os == 'ubuntu-24.04' && github.ref == 'refs/heads/main' && steps.go-tools-cache.outputs.cache-hit != 'true'
+        if: needs.changes.outputs.go != 'false' && matrix.os == 'ubuntu-24.04' && github.ref == 'refs/heads/main' && steps.go-tools-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ steps.go.outputs.GOPATH }}/ci-tools
           key: ${{ steps.go-tools-cache.outputs.cache-primary-key }}
       - name: Save Go build and module cache
-        if: github.ref == 'refs/heads/main' && steps.go-cache.outputs.cache-hit != 'true'
+        if: needs.changes.outputs.go != 'false' && github.ref == 'refs/heads/main' && steps.go-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
@@ -89,47 +209,86 @@ jobs:
           key: ${{ steps.go-cache.outputs.cache-primary-key }}
 
   web:
-    runs-on: ubuntu-24.04
+    needs: changes
+    runs-on: ubuntu-24.04-arm
     timeout-minutes: 10
     defaults:
       run:
         working-directory: web
     steps:
+      - name: Skip unchanged web checks
+        if: needs.changes.outputs.web == 'false'
+        working-directory: .
+        run: echo "No web changes detected; skipping web job."
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        if: needs.changes.outputs.web != 'false'
         with:
           persist-credentials: false
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
+        if: needs.changes.outputs.web != 'false'
         with:
           package_json_file: web/package.json
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        if: needs.changes.outputs.web != 'false'
         with:
           node-version: '26.15.1'
           cache: pnpm
           cache-dependency-path: web/pnpm-lock.yaml
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm audit --prod --audit-level=high
-      - run: pnpm peers check
-      - run: pnpm types:check
-      - run: pnpm build:cloudflare
-      - run: pnpm test:search
-      - run: pnpm test:llms
+      - name: Restore Next.js build cache
+        id: next-cache
+        if: needs.changes.outputs.web != 'false'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: web/.next/cache
+          key: next-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('web/pnpm-lock.yaml', 'web/next.config.*', 'web/source.config.*') }}-${{ hashFiles('web/app/**', 'web/components/**', 'web/content/**', 'web/lib/**', 'docs/commands.md', 'docs/api-coverage.md') }}
+          restore-keys: |
+            next-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('web/pnpm-lock.yaml', 'web/next.config.*', 'web/source.config.*') }}-
+            next-${{ runner.os }}-${{ runner.arch }}-
+      - if: needs.changes.outputs.web != 'false'
+        run: pnpm install --frozen-lockfile
+      - if: needs.changes.outputs.web != 'false'
+        run: pnpm audit --prod --audit-level=high
+      - if: needs.changes.outputs.web != 'false'
+        run: pnpm peers check
+      - if: needs.changes.outputs.web != 'false'
+        run: pnpm types:check
+      - if: needs.changes.outputs.web != 'false'
+        run: pnpm build:cloudflare
+      - name: Save Next.js build cache
+        if: needs.changes.outputs.web != 'false' && github.ref == 'refs/heads/main' && steps.next-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: web/.next/cache
+          key: ${{ steps.next-cache.outputs.cache-primary-key }}
+      - if: needs.changes.outputs.web != 'false'
+        run: pnpm test:search
+      - if: needs.changes.outputs.web != 'false'
+        run: pnpm test:llms
   release-check:
-    runs-on: ubuntu-24.04
+    needs: changes
+    runs-on: ubuntu-24.04-arm
     timeout-minutes: 10
     steps:
+      - name: Skip unchanged release checks
+        if: needs.changes.outputs.release_check == 'false'
+        run: echo "No Go or release packaging changes detected; skipping release-check job."
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        if: needs.changes.outputs.release_check != 'false'
         with:
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
+        if: needs.changes.outputs.release_check != 'false'
         with:
           go-version-file: cli-go/go.mod
           cache-dependency-path: cli-go/go.sum
       - uses: anchore/sbom-action/download-syft@dfcb83b97731532d72be422cbc51ee64adb6fd56
+        if: needs.changes.outputs.release_check != 'false' && needs.changes.outputs.release_full == 'true'
         with:
           syft-version: v1.57.2
       - uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de
+        if: needs.changes.outputs.release_check != 'false'
         with:
           distribution: goreleaser
           version: v2.20.3
-          args: release --snapshot --clean --skip=publish --config cli-go/.goreleaser.yaml
+          args: ${{ needs.changes.outputs.release_full == 'true' && 'release --snapshot --clean --skip=publish --config cli-go/.goreleaser.yaml' || 'release --snapshot --clean --skip=publish,sbom --config cli-go/.goreleaser.yaml' }}
