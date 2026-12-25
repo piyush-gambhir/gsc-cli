@@ -32,8 +32,7 @@ export default function DefaultSearchDialog(props: SharedProps) {
           <SearchDialogInput className="search-dialog__input" />
           <SearchDialogClose className="search-dialog__close" />
         </SearchDialogHeader>
-        <SearchDialogList
-          className="search-dialog__list"
+        <SearchDialogList className="search-dialog__list"
           items={query.data !== 'empty' ? query.data : null}
         />
       </SearchDialogContent>
