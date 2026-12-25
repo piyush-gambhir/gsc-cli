@@ -38,11 +38,17 @@ func Print(w io.Writer, format string, data any) error {
 	}
 	switch format {
 	case "json":
+		if jw, ok := data.(interface{ WriteIndentedJSON(io.Writer) error }); ok {
+			return jw.WriteIndentedJSON(w)
+		}
 		e := json.NewEncoder(w)
 		e.SetIndent("", "  ")
 		e.SetEscapeHTML(false)
 		return e.Encode(data)
 	case "yaml":
+		if yw, ok := data.(interface{ WriteYAML(io.Writer) error }); ok {
+			return yw.WriteYAML(w)
+		}
 		return printYAML(w, data)
 	case "csv":
 		if t, ok := data.(Tabler); ok {
