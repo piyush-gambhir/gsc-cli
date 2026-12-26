@@ -23,6 +23,8 @@ export const home = {
     checkCommand: 'gsc auth status --verify -o json',
     resolveCommand: 'gsc commands resolve -- sites remove https://shop.example.com/',
     envPrefix: 'GSC',
+    reads: ['trend', 'sitemaps list'],
+    writes: ['sitemaps submit', 'sitemaps delete'],
   },
   coversIntro: 'More rows and more history than the website’s tables show.',
   areas: [
