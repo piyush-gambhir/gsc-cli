@@ -15,5 +15,5 @@ pnpm test:search         # checks the exported search index
 - Home page: words in `lib/home.ts`, recorded sessions in `lib/demo.json`, drawings in `lib/scene.tsx`, `lib/cards.tsx`, and `lib/artwork.json`.
 - `content/docs/reference/` is generated from the repository's `docs/` by `scripts/sync-reference.mjs`,
   which every `dev`, `build`, and `types:check` runs first. Edit `docs/` (or the Go command help) instead.
-- `lib/suite.ts` lists the sibling project sites linked from `llms.txt` and the home page metadata.
+- `lib/suite.ts` lists the sibling project sites linked from the home page and `llms.txt`.
 - Deploy with `../scripts/deploy-docs.sh` after `wrangler login`.

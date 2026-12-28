@@ -15,7 +15,7 @@ const limitedUse = `${userDataPolicy}#additional_requirements_for_specific_api_s
 
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Privacy Policy" effective="December 8, 2026">
+    <LegalPage title="Privacy Policy" effective="December 28, 2026">
       <p>
         gsc-cli (the <code>gsc</code> command-line tool) is an open-source
         program that runs entirely on your own computer. It does <strong>not</strong>{' '}
@@ -28,7 +28,9 @@ export default function PrivacyPage() {
         The CLI runs locally on your machine. The developer operates{' '}
         <strong>no backend servers</strong> for <code>gsc</code> and receives{' '}
         <strong>no data</strong> from your use of the tool. There is no analytics, no
-        telemetry, no tracking, and no advertising.
+        telemetry, no tracking, and no advertising. The one exception is a bug report you (or
+        an agent you run) choose to file with <code>gsc report-bug</code>, described under
+        Network connections.
       </p>
 
       <h2>2. Google data gsc accesses</h2>
@@ -116,13 +118,18 @@ export default function PrivacyPage() {
           (or under <code>GSC_CONFIG</code> or <code>XDG_CONFIG_HOME</code>), readable only by
           you. It holds profile names, the signed-in email address and account identifier,
           the granted scopes, the OAuth client ID used, and your default property. For a
-          service account it holds the key file&apos;s path, never the key.
+          service account it holds the key file&apos;s path, never the key, and any account you
+          chose to act as.
         </li>
         <li>
           <strong>Bug-report state</strong>: <code>last-failure.json</code> (the last failed
           command with its values removed and its error scrubbed, so <code>gsc report-bug</code>{' '}
           can attach it) and <code>reports.json</code> (when reports were filed, to limit them to
           five a day), next to the configuration and readable only by you.
+        </li>
+        <li>
+          <strong>Update-check state</strong>: <code>update-check.json</code> (when the CLI last
+          looked for a new version, and what it found), next to the configuration.
         </li>
         <li>
           <strong>Search Console data</strong> is not kept, except in files you ask{' '}
@@ -151,19 +158,23 @@ export default function PrivacyPage() {
           receives Google&apos;s reply on <code>127.0.0.1</code>, on your own computer.
         </li>
         <li>
-          <strong>GitHub</strong> (github.com release pages, not the GitHub API), when you
-          run <code>gsc update</code>, to find and download the latest release, and for the
-          update notice described below. These requests contain no personal data.
+          <strong>GitHub</strong>, when you run <code>gsc update</code>, to find and download
+          the latest release, and for the update notice described below. These requests go to
+          the release pages on <code>github.com</code>, which send downloads on to GitHub&apos;s
+          file servers. They contain no personal data, though GitHub sees your IP address.
         </li>
         <li>
           <strong>GitHub</strong>, only when you (or an agent you run) use{' '}
           <code>gsc report-bug</code>: it files a bug report as a public issue on the{' '}
-          <code>piyush-gambhir/gsc-cli</code> repository through your own GitHub CLI
-          (<code>gh</code>), or prints a link for you to open. The report holds the CLI
-          version, operating system, auth method and the last failed command with every
-          value removed; the values you typed, emails, URLs, hosts, ids, names, tokens and
-          quoted text are scrubbed from the error and from what you write. Use{' '}
-          <code>--dry-run</code> to see it first. To turn bug reporting off, set{' '}
+          <code>piyush-gambhir/gsc-cli</code> repository, or adds a comment to an open one with
+          the same title. It does this through your own GitHub CLI (<code>gh</code>), so your
+          GitHub username is shown, or prints a link for you to open. The report holds your
+          title and description, the CLI version, operating system and processor type, auth
+          method, and the last failed command with every value removed, its error and when it
+          failed. Values you typed in that command, tokens, emails, URLs, hosts, ids and quoted
+          text are scrubbed from the error, and the same kinds of details are scrubbed from
+          your title and description. The scrubbing works by pattern and can miss something,
+          so use <code>--dry-run</code> to see the report first. To turn bug reporting off, set{' '}
           <code>GSC_NO_BUG_REPORTS=1</code> or <code>NO_BUG_REPORTS=1</code>: no failed
           command is recorded and <code>gsc report-bug</code> refuses to file.
         </li>
@@ -182,9 +193,9 @@ export default function PrivacyPage() {
 
       <h2>7. Sharing &amp; third parties</h2>
       <p>
-        Your Search Console data goes only between Google and your computer. It is never
-        sent to the developer or to any third party. The developer does not sell, rent, or
-        share any data, and the tool integrates no third-party analytics, advertising, or
+        Your Search Console data goes only between Google and your computer. <code>gsc</code>{' '}
+        does not send it to the developer or to any third party. The developer does not sell,
+        rent, or share any data, and the tool integrates no third-party analytics, advertising, or
         tracking SDKs. Your use of Google Search Console is governed by Google&apos;s own
         terms and privacy policy. If you pass <code>gsc</code>&apos;s output to another
         program, such as a spreadsheet or a coding agent, that program&apos;s terms and
@@ -219,8 +230,8 @@ export default function PrivacyPage() {
         </li>
       </ul>
       <p>
-        Because the developer never receives your data, there is nothing for the developer to
-        retain or delete: you control all of it.
+        The developer holds nothing from your use of <code>gsc</code> except bug reports you
+        filed. Those stay public on GitHub, where you can edit or close them.
       </p>
 
       <h2>9. Children</h2>

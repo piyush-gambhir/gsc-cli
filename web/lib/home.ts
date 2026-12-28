@@ -41,7 +41,7 @@ export const home = {
     title: 'Every card is one command',
     body: 'Pick one to copy the command behind it.',
   },
-  coversIntro: 'More rows and more history than the website’s tables show.',
+  coversIntro: 'More rows than the website’s tables show.',
   areas: [
     {
       title: 'Search performance',
