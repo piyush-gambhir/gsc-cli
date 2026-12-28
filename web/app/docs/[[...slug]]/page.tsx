@@ -12,7 +12,7 @@ import { getMDXComponents } from '@/components/mdx';
 import type { Metadata } from 'next';
 import { createRelativeLink } from 'fumadocs-ui/mdx';
 import { gitConfig, sourcePath } from '@/lib/shared';
-import { createPageMetadata, siteMetadataDescription } from '@/lib/metadata';
+import { createPageMetadata } from '@/lib/metadata';
 import { site } from '@/lib/site';
 import { siteUrl } from '@/lib/shared';
 
@@ -81,7 +81,7 @@ export default async function Page(props: PageProps<'/docs/[[...slug]]'>) {
       />
       <DocsTitle>{page.data.title}</DocsTitle>
       <DocsDescription className="mb-0">{page.data.description}</DocsDescription>
-      <div className="flex flex-row gap-2 items-center pb-6">
+      <div className="page-actions flex items-center gap-2 pb-6">
         <MarkdownCopyButton markdownUrl={markdownUrl} />
         <ViewOptionsPopover
           markdownUrl={markdownUrl}
@@ -112,7 +112,7 @@ export async function generateMetadata(props: PageProps<'/docs/[[...slug]]'>): P
   return createPageMetadata({
     title: page.data.title,
     description: metadataDescription,
-    socialDescription: siteMetadataDescription,
+    socialDescription: site.metadata.description,
     path: page.url,
     image: getPageImage(page).url,
     type: 'article',

@@ -12,26 +12,26 @@ export const metadata: Metadata = createPageMetadata({
 
 export default function ContactPage() {
   return (
-    <LegalPage title="Contact">
-      <p className="legal-page__lede">
+    <LegalPage title="Contact" effective="October 5, 2026">
+      <p>
         gsc-cli is a free, open-source project maintained by{' '}
         <strong>Piyush Gambhir</strong>. Support is best-effort; here are the best
         ways to get in touch.
       </p>
 
       <div className="legal-contact-grid">
-        <section>
-          <p className="legal-contact-grid__label">Email</p>
-          <p className="legal-contact-grid__value">
+        <article className="legal-contact-card">
+          <h2>Email</h2>
+          <p>
             <a href="mailto:developer.piyushgambhir@gmail.com">
               developer.piyushgambhir@gmail.com
             </a>
           </p>
           <p>General questions, privacy, and security reports.</p>
-        </section>
-        <section>
-          <p className="legal-contact-grid__label">Bugs &amp; features</p>
-          <p className="legal-contact-grid__value">
+        </article>
+        <article className="legal-contact-card">
+          <h2>Bugs &amp; features</h2>
+          <p>
             <a
               href="https://github.com/piyush-gambhir/gsc-cli/issues"
               target="_blank"
@@ -41,10 +41,10 @@ export default function ContactPage() {
             </a>
           </p>
           <p>The fastest way to report a bug or request a feature.</p>
-        </section>
-        <section>
-          <p className="legal-contact-grid__label">Source</p>
-          <p className="legal-contact-grid__value">
+        </article>
+        <article className="legal-contact-card">
+          <h2>Source</h2>
+          <p>
             <a
               href="https://github.com/piyush-gambhir/gsc-cli"
               target="_blank"
@@ -54,7 +54,7 @@ export default function ContactPage() {
             </a>
           </p>
           <p>Read the code, open a pull request, or fork it.</p>
-        </section>
+        </article>
       </div>
 
       <h2>Security issues</h2>

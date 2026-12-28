@@ -13,7 +13,7 @@ export const metadata: Metadata = createPageMetadata({
 export default function TermsPage() {
   return (
     <LegalPage title="Terms of Service" effective="October 5, 2026">
-      <p className="legal-page__lede">
+      <p>
         By installing or using gsc-cli (the <code>gsc</code> command-line
         tool), you agree to these terms.
       </p>

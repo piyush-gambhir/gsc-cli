@@ -15,9 +15,6 @@ export const homeSocialImage = {
   alt: `${site.name}: ${site.tagline}`,
 };
 
-export const siteMetadataDescription =
-  'Independent, unofficial Google Search Console CLI for coding agents: search performance, URL Inspection, sitemaps, properties, bulk export, and insights, with JSON output and safe automation.';
-
 export interface PageMetadataOptions {
   title: string;
   description: string;
