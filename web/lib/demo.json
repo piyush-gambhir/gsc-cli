@@ -1,18 +1,14 @@
 {
-  "refused": {
-    "command": "gsc --read-only sites remove https://shop.example.com/",
-    "output": "Error: gsc sites remove changes Search Console data and is blocked by --read-only"
-  },
   "sessions": [
     {
       "ask": "What should I work on next?",
       "steps": [
         {
-          "command": "gsc insights striking-distance --limit 5 -o json | jq -c '.rows[] | [.query, .impressions, .position]'",
-          "output": "Latest final data: 2026-12-22\nstriking-distance: min_position=4 max_position=20 min_impressions=100\n[\"waterproof hiking boots\",8125,4.671]\n[\"merino wool socks\",7315,8.127]\n[\"how to lace hiking boots\",6240,6.385]\n[\"best shoes for snow\",5480,9.743]\n[\"running belt\",3960,12.417]"
+          "command": "gsc insights striking-distance --limit 5 -o json | jq -c '.rows[] | [.query, .clicks, .impressions, .position]'",
+          "output": "Latest final data: 2026-12-22\nstriking-distance: min_position=4 max_position=20 min_impressions=100\n[\"waterproof hiking boots\",438,8125,4.671]\n[\"merino wool socks\",142,7315,8.127]\n[\"how to lace hiking boots\",187,6240,6.385]\n[\"best shoes for snow\",96,5480,9.743]\n[\"running belt\",40,3960,12.417]"
         }
       ],
-      "answer": "“merino wool socks”. Google showed it 7,315 times from about position 8, but only 2% of people clicked. A better title and a fuller page could move it up."
+      "answer": "“merino wool socks”. Google showed it 7,315 times from about position 8, and it got 142 clicks. A better title and a fuller page could move it up."
     },
     {
       "ask": "How did the past week go?",
@@ -25,18 +21,14 @@
       "answer": "Clicks dipped over the weekend, then came back. Tuesday was the best day, with 223."
     },
     {
-      "ask": "Send Google the new sitemap",
+      "ask": "Are the new guides on Google yet?",
       "steps": [
         {
-          "command": "gsc sitemaps submit https://example.com/sitemap.xml --dry-run",
-          "output": "dry_run  true\nmethod   PUT\nurl      https://searchconsole.googleapis.com/webmasters/v3/sites/sc-domain%3Aexample.com/sitemaps/https%3A%2F%2Fexample.com%2Fsitemap.xml"
-        },
-        {
-          "command": "gsc sitemaps submit https://example.com/sitemap.xml",
-          "output": "site       sc-domain:example.com\nsitemap    https://example.com/sitemap.xml\nsubmitted  true"
+          "command": "gsc inspect https://example.com/boots https://example.com/lacing",
+          "output": "url                         verdict  coverage_state                   last_crawl_time   google_canonical           error\nhttps://example.com/boots   PASS     Submitted and indexed            2026-12-21 09:41  https://example.com/boots  -\nhttps://example.com/lacing  NEUTRAL  Crawled - currently not indexed  2026-12-20 06:12  -                          -"
         }
       ],
-      "answer": "I checked the request first, then sent it. Google has the sitemap."
+      "answer": "The boots guide is. Google read the lacing guide on December 20 but hasn’t added it to its index."
     }
   ],
   "resolve": {

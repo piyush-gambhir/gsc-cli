@@ -16,7 +16,7 @@ const limitedUse = `${userDataPolicy}#additional_requirements_for_specific_api_s
 export default function PrivacyPage() {
   return (
     <LegalPage title="Privacy Policy" effective="December 8, 2026">
-      <p className="legal-page__lede">
+      <p>
         gsc-cli (the <code>gsc</code> command-line tool) is an open-source
         program that runs entirely on your own computer. It does <strong>not</strong>{' '}
         collect, transmit, or store your personal data or your Google data on any

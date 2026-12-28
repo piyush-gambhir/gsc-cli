@@ -1,7 +1,18 @@
+import { FileCheck, Target, TrendingUp } from 'lucide-react';
 import { site } from './site';
 
 /** The words on the home page. */
 export const home = {
+  heading: 'See what brings people to your site',
+  intro:
+    'Read your Google search traffic and find your next win, yourself or with your coding agent.',
+  /** Tabs of the demo, in the order of the sessions in demo.json. */
+  examples: [
+    { title: 'Next win', icon: Target },
+    { title: 'Past week', icon: TrendingUp },
+    { title: 'Indexing', icon: FileCheck },
+  ],
+  /** The social card's description. */
   lede:
     'Your agent can see what people search for to find you, check how Google sees each page, and suggest what to improve.',
   installNote: 'This gets the latest release and puts it on your machine.',
@@ -25,6 +36,10 @@ export const home = {
     envPrefix: 'GSC',
     reads: ['trend', 'sitemaps list'],
     writes: ['sitemaps submit', 'sitemaps delete'],
+  },
+  cards: {
+    title: 'Every card is one command',
+    body: 'Pick one to copy the command behind it.',
   },
   coversIntro: 'More rows and more history than the website’s tables show.',
   areas: [
@@ -59,16 +74,9 @@ export const home = {
       href: '/docs/commands/properties',
     },
   ],
-  steps: [
-    {
-      title: 'Sign in',
-      body: 'Your browser opens once for Google sign-in. The token stays in your system keychain.',
-      command: 'gsc auth login',
-    },
-    {
-      title: 'Try it',
-      body: 'Compare your traffic with the previous period.',
-      command: 'gsc performance --compare previous',
-    },
-  ],
+  signIn: {
+    title: 'Sign in',
+    body: 'Your browser opens once for Google sign-in. The token stays in your system keychain.',
+    command: 'gsc auth login',
+  },
 };
