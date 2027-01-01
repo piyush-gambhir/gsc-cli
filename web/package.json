@@ -15,7 +15,7 @@
     "bundle:export": "next analyze export"
   },
   "dependencies": {
-    "@fontsource-variable/instrument-sans": "^5.3.1",
+    "@fontsource-variable/instrument-sans": "^6.0.0",
     "@fontsource-variable/jetbrains-mono": "^5.3.1",
     "@fontsource/instrument-sans": "^5.3.1",
     "@fontsource/jetbrains-mono": "^5.3.1",
