@@ -19,9 +19,10 @@ const font = async (family: string, weight: number) => {
   ) as ArrayBuffer;
 };
 
+// One at a time: the decoder reuses its memory, so parallel calls overwrite each other.
 const regular = font('instrument-sans', 400);
-const semibold = font('instrument-sans', 600);
-const mono = font('jetbrains-mono', 500);
+const semibold = regular.then(() => font('instrument-sans', 600));
+const mono = semibold.then(() => font('jetbrains-mono', 500));
 
 function clamp(value: string, limit: number) {
   const text = value.trim();
