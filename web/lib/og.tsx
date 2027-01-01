@@ -1,15 +1,18 @@
 import { ImageResponse } from 'next/og';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { decompress } from 'wawoff2';
 import { site } from '@/lib/site';
 
 const font = async (family: string, weight: number) => {
-  const data = await readFile(
+  const woff2 = await readFile(
     join(
       process.cwd(),
-      `node_modules/@fontsource/${family}/files/${family}-latin-${weight}-normal.woff`,
+      `node_modules/@fontsource/${family}/files/${family}-latin-${weight}-normal.woff2`,
     ),
   );
+  // Fontsource only ships WOFF2, which next/og cannot read.
+  const data = await decompress(woff2);
   return data.buffer.slice(
     data.byteOffset,
     data.byteOffset + data.byteLength,
